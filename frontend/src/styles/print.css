@@ -1,0 +1,108 @@
+/* Hóa đơn in – khổ A5, chỉ hiển thị vùng .print-area */
+.invoice-paper {
+  background: #fff;
+  color: #111;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 28px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 0.9rem;
+}
+
+.invoice-paper h2 {
+  text-align: center;
+  margin: 12px 0 4px;
+  letter-spacing: 0.05em;
+}
+
+.invoice-paper__store {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.invoice-paper__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  margin: 16px 0;
+  font-size: 0.85rem;
+}
+
+.invoice-paper table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.invoice-paper th,
+.invoice-paper td {
+  padding: 6px 4px;
+  border-bottom: 1px dashed #bbb;
+  text-align: left;
+}
+
+.invoice-paper .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.invoice-paper__totals {
+  margin-top: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.invoice-paper__totals div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.invoice-paper__grand {
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-top: 1px solid #111;
+  padding-top: 6px;
+}
+
+.invoice-paper__thanks {
+  text-align: center;
+  margin-top: 20px;
+  font-style: italic;
+  color: #444;
+}
+
+@media print {
+  @page {
+    size: A5;
+    margin: 10mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    inset: 0;
+  }
+
+  .invoice-paper {
+    box-shadow: none;
+    max-width: none;
+    padding: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

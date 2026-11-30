@@ -1,0 +1,97 @@
+import type { AccountStatus, AuditAction, OrderStatus, PaymentMethod, PaymentStatus, Role } from '@/types';
+
+export const ROLE_LABEL: Record<Role, string> = {
+  ADMIN: 'Admin',
+  STAFF: 'Nhân viên bán hàng',
+  CUSTOMER: 'Người mua hàng',
+};
+
+export const ACCOUNT_STATUS_LABEL: Record<AccountStatus, string> = {
+  ACTIVE: 'Hoạt động',
+  LOCKED: 'Đã khóa',
+};
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  PENDING: 'Chờ duyệt',
+  APPROVED: 'Đã duyệt',
+  CANCELLED: 'Đã hủy',
+};
+
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  COD: 'Thanh toán khi nhận hàng',
+  BANK_TRANSFER: 'Chuyển khoản',
+};
+
+export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
+  UNPAID: 'Chưa thanh toán',
+  PAID: 'Đã thanh toán',
+};
+
+/** Thông báo trạng thái đơn gửi tới người mua (đầu ra của hệ thống). */
+export const ORDER_STATUS_MESSAGE: Record<OrderStatus, string> = {
+  PENDING: 'Đơn hàng đang chờ nhà sách kiểm tra và duyệt.',
+  APPROVED: 'Đơn hàng đã được duyệt và đang được chuẩn bị để giao đến bạn.',
+  CANCELLED: 'Đơn hàng đã bị hủy.',
+};
+
+export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
+  LOGIN_SUCCESS: 'Đăng nhập',
+  LOGIN_FAILED: 'Đăng nhập thất bại',
+  REGISTER: 'Đăng ký',
+  PROFILE_UPDATE: 'Sửa hồ sơ',
+  PASSWORD_CHANGE: 'Đổi mật khẩu',
+  USER_CREATE: 'Tạo tài khoản',
+  USER_UPDATE: 'Sửa tài khoản',
+  USER_ROLE_CHANGE: 'Phân quyền',
+  USER_RESET_PASSWORD: 'Đặt lại mật khẩu',
+  USER_LOCK: 'Khóa tài khoản',
+  USER_UNLOCK: 'Mở khóa tài khoản',
+  ORDER_CREATE: 'Đặt hàng',
+  ORDER_CANCEL_BY_CUSTOMER: 'Người mua hủy đơn',
+  ORDER_APPROVE: 'Duyệt đơn',
+  ORDER_CANCEL: 'Hủy đơn',
+  PAYMENT_CONFIRM: 'Xác nhận chuyển khoản',
+  INVOICE_CREATE: 'Lập hóa đơn',
+  BOOK_CREATE: 'Thêm sách',
+  BOOK_UPDATE: 'Sửa sách',
+  BOOK_DELETE: 'Xóa sách',
+  PROMOTION_CREATE: 'Thêm khuyến mãi',
+  PROMOTION_UPDATE: 'Sửa khuyến mãi',
+  PROMOTION_DELETE: 'Xóa khuyến mãi',
+};
+
+/** Màu badge theo mức độ của hành động trong nhật ký. */
+export function auditTone(action: AuditAction): 'danger' | 'warning' | 'success' | 'info' | '' {
+  if (action === 'LOGIN_FAILED' || action.endsWith('_DELETE') || action === 'USER_LOCK' || action.includes('CANCEL')) {
+    return 'danger';
+  }
+  if (action === 'USER_ROLE_CHANGE' || action === 'USER_RESET_PASSWORD' || action === 'PASSWORD_CHANGE') return 'warning';
+  if (action === 'ORDER_APPROVE' || action === 'PAYMENT_CONFIRM' || action === 'INVOICE_CREATE') return 'success';
+  if (action === 'LOGIN_SUCCESS') return '';
+  return 'info';
+}
+
+/** Trang chủ của từng vai trò sau khi đăng nhập. */
+export const HOME_BY_ROLE: Record<Role, string> = {
+  ADMIN: '/admin/dashboard',
+  STAFF: '/staff/dashboard',
+  CUSTOMER: '/',
+};
+
+/** Trang hồ sơ cá nhân theo vai trò. */
+export const PROFILE_BY_ROLE: Record<Role, string> = {
+  ADMIN: '/admin/profile',
+  STAFF: '/staff/profile',
+  CUSTOMER: '/account',
+};
+
+/** Tài khoản nhận chuyển khoản (minh họa cho đồ án – không phải tài khoản thật). */
+export const BANK_INFO = {
+  bankId: 'VCB',
+  bankName: 'Vietcombank',
+  accountNo: '1234567890',
+  accountName: 'NHA SACH SELLING BOOK',
+};
+
+export const STORE_NAME = 'Nhà sách Selling Book';
+export const LOW_STOCK_THRESHOLD = 5;

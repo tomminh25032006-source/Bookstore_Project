@@ -1,0 +1,15 @@
+{
+  "name": "bao-cao-do-an",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Nguon bao cao do an PTTKHTTT - sinh file Word tu noi dung Markdown va so do",
+  "scripts": {
+    "so-do": "node cong_cu/ve_so_do.js",
+    "chup-giao-dien": "node cong_cu/chup_giao_dien.js",
+    "build": "node cong_cu/tao_bao_cao.js && powershell -ExecutionPolicy Bypass -File cong_cu/cap_nhat_muc_luc.ps1"
+  },
+  "dependencies": {
+    "docx": "^9.16.1",
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470" viewBox="0 0 1180 470">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+  <marker id="arrowStart" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M 170.0 63.0 L 461.0 63.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 425.1 97.0 L 170.0 97.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 170.0 131.0 L 401.8 131.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 386.7 165.0 L 170.0 165.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 170.0 199.0 L 378.0 199.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 375.0 233.0 L 170.0 233.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 170.0 305.0 L 386.7 305.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 401.8 339.0 L 170.0 339.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 170.0 373.0 L 425.1 373.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 461.0 407.0 L 170.0 407.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 1010.0 99.0 L 756.5 99.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 779.3 133.0 L 1010.0 133.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 1010.0 167.0 L 794.0 167.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 1010.0 201.0 L 802.3 201.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 805.0 235.0 L 1010.0 235.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 1010.0 269.0 L 802.3 269.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 794.0 303.0 L 1010.0 303.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 1010.0 337.0 L 779.3 337.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<path d="M 756.5 371.0 L 1010.0 371.0" fill="none" stroke="#1f2937" stroke-width="1.35" marker-end="url(#arrow)"/>
+<circle cx="590" cy="235" r="215" fill="#fff8ec" stroke="#1f2937" stroke-width="1.8"/><line x1="394.88231756193903" y1="144.7" x2="785.1176824380609" y2="144.7" stroke="#1f2937" stroke-width="1.1"/><text font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111827"><tspan x="590" y="100.1">0</tspan></text><text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#111827"><tspan x="590" y="249.9">HỆ THỐNG QUẢN LÝ</tspan><tspan x="590" y="273.1">BÁN SÁCH</tspan><tspan x="590" y="296.2"></tspan><tspan x="590" y="319.4">(Selling_Book_Management)</tspan></text>
+<rect x="20" y="46" width="150" height="204" fill="#eef3fb" stroke="#1f2937" stroke-width="1.8"/><text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#111827"><tspan x="95" y="144.4">KHÁCH HÀNG</tspan><tspan x="95" y="161.4">(Người mua hàng)</tspan></text>
+<rect x="20" y="288" width="150" height="136" fill="#eef3fb" stroke="#1f2937" stroke-width="1.8"/><text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#111827"><tspan x="95" y="352.4">QUẢN TRỊ VIÊN</tspan><tspan x="95" y="369.4">(Admin)</tspan></text>
+<rect x="1010" y="82" width="150" height="306" fill="#eef3fb" stroke="#1f2937" stroke-width="1.8"/><text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#111827"><tspan x="1085" y="231.4">NHÂN VIÊN</tspan><tspan x="1085" y="248.4">BÁN HÀNG</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="315.5" y="58.2">Thông tin tài khoản cá nhân</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="297.5666936244821" y="92.2">Kết quả xử lý tài khoản</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="285.9136035337733" y="126.2">Tiêu chí tra cứu sách</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="278.3572432487194" y="160.2">Thông tin sách</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="274.0176901553849" y="194.2">Thông tin đặt hàng</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="272.5046512634151" y="228.2">Thông tin đơn hàng</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="278.3572432487194" y="300.2">Thông tin tài khoản cá nhân</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="285.9136035337733" y="334.2">Kết quả xử lý tài khoản</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="297.5666936244821" y="368.2">Thông tin quản trị hệ thống</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="315.5" y="402.2">Kết quả quản trị hệ thống</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="883.2601345182675" y="94.2">Thông tin tài khoản cá nhân</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="894.6321826864413" y="128.2">Kết quả xử lý tài khoản</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="901.9816159903343" y="162.2">Thông tin sách, khuyến mãi</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="906.14730331007" y="196.2">Thông tin xử lý đơn hàng</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="907.5" y="230.2">Thông tin đơn hàng cần xử lý</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="906.14730331007" y="264.2">Thông tin lập, tra cứu hóa đơn</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="901.9816159903343" y="298.2">Hóa đơn bán hàng</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="894.6321826864413" y="332.2">Tiêu chí thống kê</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round"><tspan x="883.2601345182675" y="366.2">Báo cáo thống kê</tspan></text>
+</svg>

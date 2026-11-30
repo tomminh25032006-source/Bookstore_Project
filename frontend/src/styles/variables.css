@@ -1,0 +1,87 @@
+/* Biến thiết kế – mọi màu, font, khoảng cách lặp lại đều lấy từ đây.
+   Phong cách: nhà sách hiện đại, nền sáng ấm, tiêu đề serif, nút đen, điểm nhấn màu đất nung. */
+:root {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+
+  --color-bg: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f2ed;
+  --color-surface-warm: #f1ebe1;
+  --color-border: #e8e4dc;
+  --color-border-strong: #d6d1c7;
+  --color-text: #1f1c19;
+  --color-text-muted: #6e675f;
+  --color-text-subtle: #9a938a;
+
+  --color-primary: #1f1c19;
+  --color-primary-hover: #3a352f;
+  --color-on-primary: #ffffff;
+  --color-accent: #b5452a;
+  --color-accent-soft: #fbece6;
+  --color-focus: rgba(181, 69, 42, 0.28);
+
+  --color-success: #2f7d4f;
+  --color-success-soft: #e7f3ec;
+  --color-warning: #a8650b;
+  --color-warning-soft: #fbf1df;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-info: #2b5c9e;
+  --color-info-soft: #e8f0fa;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(31, 28, 25, 0.06);
+  --shadow-md: 0 2px 8px rgba(31, 28, 25, 0.06), 0 1px 2px rgba(31, 28, 25, 0.04);
+  --shadow-lg: 0 12px 32px rgba(31, 28, 25, 0.12);
+  --shadow-cover: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(31, 28, 25, 0.14);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --container: 1200px;
+  --header-height: 64px;
+  --sidebar-width: 240px;
+  --transition: 160ms ease;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #161513;
+  --color-surface: #1e1d1a;
+  --color-surface-muted: #262420;
+  --color-surface-warm: #2a2620;
+  --color-border: #34312c;
+  --color-border-strong: #45413a;
+  --color-text: #f1eee9;
+  --color-text-muted: #b0a99f;
+  --color-text-subtle: #7f786f;
+
+  --color-primary: #f1eee9;
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #161513;
+  --color-accent: #e07a5a;
+  --color-accent-soft: #3a2620;
+  --color-focus: rgba(224, 122, 90, 0.35);
+
+  --color-success: #6cc28e;
+  --color-success-soft: #1f3327;
+  --color-warning: #e3a74b;
+  --color-warning-soft: #3a2f1c;
+  --color-danger: #f0857a;
+  --color-danger-soft: #3d2220;
+  --color-info: #7fa9e3;
+  --color-info-soft: #1f2a3a;
+
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
