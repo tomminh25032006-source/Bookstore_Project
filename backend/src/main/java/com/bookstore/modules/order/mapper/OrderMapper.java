@@ -23,7 +23,7 @@ public final class OrderMapper {
 
     public static OrderDetailDto toDetail(Order order, PriceSummary price, String maHoaDon) {
         PromotionInfo promotion = order.getKhuyenMai() == null ? null
-                : new PromotionInfo(order.getKhuyenMai().getMaKM(), order.getKhuyenMai().getPhanTramGiam());
+                : new PromotionInfo(order.getKhuyenMai().getMaKM(), order.getPhanTramGiam());
         // Đơn tạo trước khi có chức năng giao hàng có thể chưa có địa chỉ
         DeliveryInfo delivery = order.getDiaChiGiao() == null ? null
                 : new DeliveryInfo(order.getTenNguoiNhan(), order.getSdtNguoiNhan(), order.getDiaChiGiao());

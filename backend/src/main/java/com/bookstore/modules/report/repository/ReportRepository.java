@@ -77,19 +77,19 @@ public class ReportRepository {
                 (rs, i) -> new RevenuePointDto(rs.getString("Ky"), rs.getBigDecimal("DoanhThu"), rs.getLong("SoHoaDon")));
     }
 
-    /** BR-17: sách bán chạy tính trên các đơn "Đã duyệt". */
+    /** Sách bán chạy tính trên các đơn đã lập hóa đơn trong khoảng thời gian chọn (đồng bộ với doanh thu). */
     public List<TopBookDto> topBooks(LocalDateTime from, LocalDateTime toExclusive, int limit) {
         MapSqlParameterSource params = range(from, toExclusive)
-                .addValue("limit", limit)
-                .addValue("approved", OrderStatus.APPROVED.getDbValue());
+                .addValue("limit", limit);
         return jdbc.query("""
                         SELECT TOP (:limit) s.MaSach, s.TenSach,
                                SUM(ct.SoLuong) AS DaBan,
                                SUM(ct.SoLuong * ct.DonGiaBan) AS DoanhThu
                         FROM CHI_TIET_DON_HANG ct
                         JOIN DON_HANG dh ON dh.MaDon = ct.MaDon
+                        JOIN HOA_DON hd ON hd.MaDon = dh.MaDon
                         JOIN SACH s ON s.MaSach = ct.MaSach
-                        WHERE dh.TrangThai = :approved AND dh.NgayDat >= :from AND dh.NgayDat < :to
+                        WHERE hd.NgayLap >= :from AND hd.NgayLap < :to
                         GROUP BY s.MaSach, s.TenSach
                         ORDER BY DaBan DESC, s.MaSach
                         """,

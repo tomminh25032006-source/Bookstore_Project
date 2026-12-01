@@ -23,6 +23,7 @@ public enum AuditAction {
     ORDER_APPROVE,
     ORDER_CANCEL,
     PAYMENT_CONFIRM,
+    PAYMENT_REFUND,
     INVOICE_CREATE,
 
     // Danh mục

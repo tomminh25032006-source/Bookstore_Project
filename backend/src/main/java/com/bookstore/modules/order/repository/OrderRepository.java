@@ -36,5 +36,28 @@ public interface OrderRepository extends JpaRepository<Order, String>, JpaSpecif
     int updatePaymentStatus(@Param("maDon") String maDon, @Param("from") PaymentStatus from,
                             @Param("to") PaymentStatus to, @Param("cancelled") OrderStatus cancelled);
 
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update DonHang o set o.trangThai = :toStatus, o.trangThaiTT = :toPayment "
+            + "where o.maDon = :maDon and o.trangThai = :fromStatus and o.trangThaiTT = :fromPayment")
+    int updateStatusAndPayment(@Param("maDon") String maDon,
+                               @Param("fromStatus") OrderStatus fromStatus,
+                               @Param("fromPayment") PaymentStatus fromPayment,
+                               @Param("toStatus") OrderStatus toStatus,
+                               @Param("toPayment") PaymentStatus toPayment);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update DonHang o set o.trangThaiTT = :toPayment "
+            + "where o.maDon = :maDon and o.trangThai = :cancelled and o.trangThaiTT = :fromPayment")
+    int updateRefundStatus(@Param("maDon") String maDon,
+                           @Param("cancelled") OrderStatus cancelled,
+                           @Param("fromPayment") PaymentStatus fromPayment,
+                           @Param("toPayment") PaymentStatus toPayment);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update DonHang o set o.trangThaiTT = :paid where o.maDon = :maDon and o.trangThai = :approved")
+    int markPaidIfApproved(@Param("maDon") String maDon,
+                           @Param("approved") OrderStatus approved,
+                           @Param("paid") PaymentStatus paid);
+
     boolean existsByKhuyenMaiMaKM(String maKM);
 }

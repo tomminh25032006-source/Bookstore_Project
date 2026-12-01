@@ -19,7 +19,10 @@ public class OrderPricingService {
     }
 
     public PriceSummary calculate(Order order) {
-        BigDecimal percent = order.getKhuyenMai() == null ? null : order.getKhuyenMai().getPhanTramGiam();
+        BigDecimal percent = order.getPhanTramGiam();
+        if (percent != null && percent.compareTo(BigDecimal.ZERO) <= 0) {
+            percent = null;
+        }
         return calculate(order.getItems(), percent);
     }
 

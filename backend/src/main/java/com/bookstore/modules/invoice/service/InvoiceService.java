@@ -24,12 +24,12 @@ import com.bookstore.modules.order.mapper.OrderMapper;
 import com.bookstore.modules.order.repository.OrderRepository;
 import com.bookstore.modules.order.service.OrderPricingService;
 import com.bookstore.modules.order.service.OrderPricingService.PriceSummary;
+import com.bookstore.modules.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -39,6 +39,7 @@ public class InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
     private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
     private final OrderPricingService pricingService;
     private final IdGenerator idGenerator;
     private final AuditLogService auditLogService;
@@ -49,42 +50,35 @@ public class InvoiceService {
         PriceSummary price = pricingService.calculate(order);
         return new InvoicePreviewDto(maDon, price.tamTinh(), price.chietKhau(), price.tongTien(),
                 order.getKhuyenMai() == null ? null : order.getKhuyenMai().getMaKM(),
-                order.getKhuyenMai() == null ? null : order.getKhuyenMai().getPhanTramGiam(),
+                order.getKhuyenMai() == null ? null : order.getPhanTramGiam(),
                 order.getPhuongThucTT(), order.getTrangThaiTT());
     }
 
     /**
-     * BR-14, BR-15, BR-16: chỉ lập cho đơn đã duyệt, mỗi đơn một hóa đơn, tổng tiền tính lại ở server.
-     * BR-21: đơn chuyển khoản (đã nhận tiền) tự ghi tiền khách đưa = tổng tiền, tiền thối = 0;
-     *        đơn COD nhập tiền khách đưa cho người giao, lập hóa đơn xong đơn chuyển sang "Đã thanh toán".
+     * BR-14, BR-15: chỉ lập cho đơn đã duyệt, mỗi đơn một hóa đơn, tổng tiền tính lại ở server.
+     * Đơn chuyển khoản phải đã nhận tiền trước khi lập; đơn COD xác nhận đã giao & thu đủ tiền sẽ chuyển sang "Đã thanh toán".
      */
     @Transactional
-    public InvoiceDetailDto create(CreateInvoiceRequest request) {
+    public InvoiceDetailDto create(String maNV, CreateInvoiceRequest request) {
         Order order = loadInvoiceableOrder(request.maDon());
-        PriceSummary price = pricingService.calculate(order);
-
-        BigDecimal tienKhachDua;
-        if (order.getPhuongThucTT() == PaymentMethod.BANK_TRANSFER) {
-            tienKhachDua = price.tongTien();
-        } else {
-            tienKhachDua = request.tienKhachDua();
-            if (tienKhachDua == null) {
-                throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Vui lòng nhập tiền khách đưa");
-            }
-            if (tienKhachDua.compareTo(price.tongTien()) < 0) {
-                throw new BusinessException(ErrorCode.INSUFFICIENT_PAYMENT,
-                        "Tiền khách đưa không đủ, cần tối thiểu " + MoneyUtils.format(price.tongTien()));
-            }
+        if (order.getPhuongThucTT() == PaymentMethod.BANK_TRANSFER && !order.isPaid()) {
+            throw new BusinessException(ErrorCode.PAYMENT_REQUIRED);
         }
+        PriceSummary price = pricingService.calculate(order);
 
         Invoice invoice = new Invoice();
         invoice.setMaHoaDon(idGenerator.nextInvoiceId());
         invoice.setOrder(order);
+        invoice.setNhanVien(maNV == null ? null : userRepository.findById(maNV).orElse(null));
         invoice.setTongTien(price.tongTien());
-        invoice.setTienKhachDua(tienKhachDua);
-        invoice.setTienThoi(tienKhachDua.subtract(price.tongTien()));
         invoice.setNgayLap(LocalDateTime.now());
         invoiceRepository.save(invoice);
+
+        // Bảo vệ nguyên tử chống lập hóa đơn cho đơn vừa bị hủy song song
+        if (orderRepository.markPaidIfApproved(order.getMaDon(), OrderStatus.APPROVED, PaymentStatus.PAID) == 0) {
+            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Đơn hàng vừa thay đổi trạng thái, không thể lập hóa đơn");
+        }
         order.setTrangThaiTT(PaymentStatus.PAID);
 
         auditLogService.log(AuditAction.INVOICE_CREATE, "Hóa đơn", invoice.getMaHoaDon(),
@@ -104,12 +98,25 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public InvoiceDetailDto get(String maHoaDon) {
-        Invoice invoice = invoiceRepository.findById(maHoaDon)
+        Invoice invoice = invoiceRepository.findWithStaffByMaHoaDon(maHoaDon)
                 .orElseThrow(() -> new ResourceNotFoundException("hóa đơn", maHoaDon));
         Order order = orderRepository.findWithDetailsByMaDon(invoice.getOrder().getMaDon())
                 .orElseThrow(() -> new ResourceNotFoundException("đơn hàng", invoice.getOrder().getMaDon()));
         return InvoiceMapper.toDetail(invoice,
                 OrderMapper.toDetail(order, pricingService.calculate(order), maHoaDon));
+    }
+
+    @Transactional(readOnly = true)
+    public InvoiceDetailDto getMine(String maTK, String maDon) {
+        Order order = orderRepository.findWithDetailsByMaDon(maDon)
+                .orElseThrow(() -> new ResourceNotFoundException("đơn hàng", maDon));
+        if (!order.getUser().getMaTK().equals(maTK)) {
+            throw new ResourceNotFoundException("đơn hàng", maDon);
+        }
+        Invoice invoice = invoiceRepository.findWithStaffByOrderMaDon(maDon)
+                .orElseThrow(() -> new ResourceNotFoundException("hóa đơn của đơn hàng", maDon));
+        return InvoiceMapper.toDetail(invoice,
+                OrderMapper.toDetail(order, pricingService.calculate(order), invoice.getMaHoaDon()));
     }
 
     private Order loadInvoiceableOrder(String maDon) {

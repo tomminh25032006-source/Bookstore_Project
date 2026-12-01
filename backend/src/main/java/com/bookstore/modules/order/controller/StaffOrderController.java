@@ -64,4 +64,9 @@ public class StaffOrderController {
     public ApiResponse<OrderDetailDto> confirmPayment(@PathVariable String maDon) {
         return ApiResponse.ok(orderService.confirmPayment(maDon), "Đã xác nhận nhận tiền chuyển khoản");
     }
+
+    @PatchMapping("/{maDon}/confirm-refund")
+    public ApiResponse<OrderDetailDto> confirmRefund(@PathVariable String maDon) {
+        return ApiResponse.ok(orderService.confirmRefund(maDon), "Đã xác nhận hoàn tiền cho khách hàng");
+    }
 }

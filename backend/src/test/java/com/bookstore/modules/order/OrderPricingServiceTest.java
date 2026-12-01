@@ -43,4 +43,15 @@ class OrderPricingServiceTest {
         assertThat(price.chietKhau()).isEqualByComparingTo("4167");
         assertThat(price.tongTien()).isEqualByComparingTo("29166");
     }
+
+    @Test
+    void suaPhanTramMaKhuyenMai_khongLamDoiTienDonCu() {
+        var order = TestData.dh002(OrderStatus.APPROVED);
+        order.getKhuyenMai().setPhanTramGiam(BigDecimal.valueOf(50));
+
+        PriceSummary price = pricing.calculate(order);
+
+        assertThat(price.chietKhau()).isEqualByComparingTo("26800");
+        assertThat(price.tongTien()).isEqualByComparingTo("241200");
+    }
 }

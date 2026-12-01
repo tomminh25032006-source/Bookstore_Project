@@ -7,6 +7,8 @@ import com.bookstore.modules.invoice.dto.InvoiceDtos.InvoiceDetailDto;
 import com.bookstore.modules.invoice.dto.InvoiceDtos.InvoiceDto;
 import com.bookstore.modules.invoice.dto.InvoiceDtos.InvoicePreviewDto;
 import com.bookstore.modules.invoice.service.InvoiceService;
+import com.bookstore.security.CurrentUser;
+import com.bookstore.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -39,8 +41,9 @@ public class InvoiceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<InvoiceDetailDto> create(@Valid @RequestBody CreateInvoiceRequest request) {
-        return ApiResponse.ok(invoiceService.create(request), "Đã lập hóa đơn");
+    public ApiResponse<InvoiceDetailDto> create(@CurrentUser UserPrincipal me,
+                                                @Valid @RequestBody CreateInvoiceRequest request) {
+        return ApiResponse.ok(invoiceService.create(me.getMaTK(), request), "Đã lập hóa đơn");
     }
 
     @GetMapping
