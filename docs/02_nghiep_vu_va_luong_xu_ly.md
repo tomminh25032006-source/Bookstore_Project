@@ -82,7 +82,7 @@ flowchart LR
     KH -- "Thông tin đăng ký / đăng nhập, hồ sơ<br/>Địa chỉ giao hàng<br/>Từ khóa, khoảng giá<br/>Đơn đặt hàng, mã KM, phương thức TT" --> SYS
     SYS -- "Danh sách / chi tiết sách<br/>Kết quả kiểm tra mã KM<br/>Thông tin chuyển khoản (QR)<br/>Trạng thái đơn & thanh toán" --> KH
 
-    NV -- "Thông tin sách, mã KM<br/>Xác nhận đã nhận tiền<br/>Quyết định duyệt / hủy<br/>Tiền khách đưa (COD)<br/>Khoảng thời gian tra cứu" --> SYS
+    NV -- "Thông tin sách, mã KM<br/>Xác nhận đã nhận tiền<br/>Quyết định duyệt / hủy / hoàn tiền<br/>Khoảng thời gian tra cứu" --> SYS
     SYS -- "Danh sách đơn chờ duyệt<br/>Hóa đơn bán hàng<br/>Báo cáo doanh thu, sách bán chạy<br/>Thông báo 'Không đủ hàng'" --> NV
 
     AD -- "Thông tin tài khoản<br/>Vai trò phân quyền<br/>Điều kiện lọc nhật ký" --> SYS
@@ -146,7 +146,7 @@ flowchart LR
     P5 <-- "Trừ / hoàn tồn kho" --> D2
     P5 -- "Trạng thái đơn & thanh toán" --> KH
 
-    NV -- "Tiền khách đưa, khoảng TG" --> P6
+    NV -- "Mã đơn lập hóa đơn, khoảng TG" --> P6
     D4 <--> P6
     D3 --> P6
     P6 --> D5
@@ -244,7 +244,7 @@ flowchart LR
 flowchart LR
     NV["NHÂN VIÊN"]
     P61(("6.1<br/>Tính<br/>tổng tiền"))
-    P62(("6.2<br/>Tính<br/>tiền thối"))
+    P62(("6.2<br/>Kiểm tra<br/>thanh toán"))
     P63(("6.3<br/>Lưu &<br/>in hóa đơn"))
     P64(("6.4<br/>Tra cứu<br/>hóa đơn"))
     D3[("D3 KHUYEN_MAI")]
@@ -253,11 +253,9 @@ flowchart LR
     D7[("D7 NHAT_KY")]
 
     NV -- "Mã đơn (Đã duyệt)" --> P61
-    D4 -- "SL, DonGiaBan, MaKM, PT thanh toán" --> P61
-    D3 -- "% giảm" --> P61
+    D4 -- "SL, DonGiaBan, PhanTramGiam, PT TT" --> P61
     P61 -- "TongTien" --> P62
-    NV -- "Tiền khách đưa (chỉ COD)" --> P62
-    P62 -- "TongTien, TienThoi (CK: thối 0)" --> P63
+    P62 -- "TongTien, MaNV" --> P63
     P63 --> D5
     P63 -- "TrangThaiTT = Đã thanh toán" --> D4
     P63 -- "INVOICE_CREATE" --> D7
@@ -357,13 +355,13 @@ Bảng chuyển trạng thái đơn hợp lệ:
 | BR-12 | Duyệt đơn: chỉ từ "Chờ duyệt"; mọi sách đều tồn ≥ SL; trừ kho | `OrderService.approve` + trigger |
 | BR-13 | Hủy đơn: từ "Chờ duyệt" (không đổi kho) hoặc "Đã duyệt" chưa có hóa đơn (hoàn kho) | `OrderService.cancel` + trigger |
 | BR-14 | Chỉ lập hóa đơn cho đơn "Đã duyệt", mỗi đơn 1 hóa đơn | UNIQUE(MaDon) + `InvoiceService` |
-| BR-15 | `TongTien = Σ(SL × DonGiaBan) × (1 − %KM/100)`, làm tròn đến đồng | `OrderPricingService` |
-| BR-16 | COD: `TienKhachDua ≥ TongTien`; `TienThoi = TienKhachDua − TongTien` | CHECK + `InvoiceService` |
-| BR-17 | Doanh thu tính trên HOA_DON; sách bán chạy tính trên đơn "Đã duyệt" | `ReportRepository` |
+| BR-15 | `TongTien = Σ(SL × DonGiaBan) × (1 − PhanTramGiam/100)`, làm tròn đến đồng; `PhanTramGiam` chụp cứng vào đơn lúc đặt | `OrderService.create` + `OrderPricingService` |
+| BR-16 | Lập hóa đơn lưu `MaNV` (nhân viên lập); với COD cần xác nhận đã giao & thu đủ tiền, với chuyển khoản phải `Đã thanh toán` | `InvoiceService.create` |
+| BR-17 | Doanh thu và sách bán chạy đều tính trên các đơn đã lập `HOA_DON` (theo `NgayLap`) | `ReportRepository` |
 | BR-18 | Mỗi đơn bắt buộc có địa chỉ giao (chọn từ sổ địa chỉ hoặc nhập mới); địa chỉ được **chép** vào đơn | `OrderService.applyDelivery` |
 | BR-19 | Chỉ đơn **chuyển khoản**, chưa hủy, chưa thanh toán mới được "xác nhận đã nhận tiền" | `OrderService.confirmPayment` + UPDATE có điều kiện |
 | BR-20 | Đơn chuyển khoản phải "Đã thanh toán" thì mới được duyệt | `OrderService.approve` |
-| BR-21 | Hóa đơn của đơn chuyển khoản: tiền khách đưa = tổng tiền, tiền thối = 0. Lập hóa đơn COD xong → "Đã thanh toán" | `InvoiceService.create` |
+| BR-21 | Hủy đơn đã nhận tiền chuyển khoản → chuyển nguyên tử sang `Đã hủy + Chờ hoàn tiền`; nhân viên hoàn tiền xong bấm xác nhận → `Đã hoàn tiền` (ghi nhật ký `PAYMENT_REFUND`). Khách hàng được xem/in hóa đơn của đơn mình | `OrderService.cancel/confirmRefund`, `InvoiceService.getMine` |
 | BR-22 | Người mua chỉ tự hủy đơn "Chờ duyệt" **chưa thanh toán**; đơn đã chuyển khoản phải liên hệ nhà sách để hủy & hoàn tiền | `OrderService.cancelMine` |
 | BR-23 | Sổ địa chỉ tối đa 10 địa chỉ; luôn có đúng 1 địa chỉ mặc định (địa chỉ đầu tiên tự là mặc định, xóa mặc định thì địa chỉ khác thay thế) | `ProfileService` |
 | BR-26 | Không lưu 2 địa chỉ trùng nhau (cùng người nhận, SĐT, số nhà, phường/xã, tỉnh/thành; không phân biệt hoa/thường, khoảng trắng). Thêm/sửa trùng → báo lỗi; tick "Lưu địa chỉ" lúc đặt hàng mà trùng hoặc sổ đã đầy → bỏ qua, vẫn đặt hàng bình thường | `ProfileService` |
@@ -484,19 +482,16 @@ sequenceDiagram
     NV->>FE: Chọn đơn "Đã duyệt" chưa có hóa đơn
     FE->>IS: GET /api/staff/invoices/preview?maDon=DH002
     IS-->>FE: {tamTinh, chietKhau, tongTien, phuongThucTT, trangThaiTT}
-    alt COD
-        NV->>FE: Nhập tiền khách đưa cho người giao
-        FE->>IS: POST /api/staff/invoices {maDon, tienKhachDua}
-        IS->>IS: Kiểm tra tienKhachDua ≥ tongTien (BR-16)
+    alt COD (đã giao & thu đủ tiền)
+        FE->>IS: POST /api/staff/invoices {maDon}
     else Chuyển khoản (đã nhận tiền)
         FE->>IS: POST /api/staff/invoices {maDon}
-        IS->>IS: tienKhachDua = tongTien, tienThoi = 0 (BR-21)
     end
-    IS->>DB: INSERT HOA_DON, DON_HANG.TrangThaiTT = 'Đã thanh toán'
+    IS->>DB: INSERT HOA_DON (kèm MaNV), DON_HANG.TrangThaiTT = 'Đã thanh toán'
     IS-->>FE: 201 InvoiceDetail
     FE->>FE: Mở InvoicePrintView → window.print()
 ```
-Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lập, tài khoản đặt, người nhận + SĐT + địa chỉ giao, phương thức thanh toán, bảng chi tiết (tên sách, SL, đơn giá, thành tiền), tạm tính, chiết khấu (mã KM, %), tổng tiền, tiền khách đưa, tiền thối.
+Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lập, tài khoản đặt, nhân viên lập, người nhận + SĐT + địa chỉ giao, phương thức thanh toán, bảng chi tiết (tên sách, SL, đơn giá, thành tiền), tạm tính, chiết khấu (mã KM, %), tổng tiền.
 
 ### UC-10 Tra cứu hóa đơn
 `GET /api/staff/invoices?from=2026-10-01&to=2026-10-31&keyword=DH001&page=0` – lọc theo `NgayLap` (bao gồm cả ngày `to`), tìm theo mã hóa đơn / mã đơn / khách. Xem chi tiết → có nút "In lại".
@@ -527,8 +522,8 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 1. `khach01` đăng nhập → vào **Tài khoản** sửa SĐT, xem **Sổ địa chỉ** (2 địa chỉ, 1 mặc định).
 2. Tìm "Nhà" → lọc giá 50.000–200.000 → thêm S002, S005 vào giỏ → **Thanh toán**: giữ địa chỉ mặc định, chọn **COD**, áp `KM10` (thử `KM20` – báo hết hạn) → đặt hàng.
 3. Đặt thêm 1 đơn chọn **"Giao đến địa chỉ khác"** (tick lưu vào sổ địa chỉ) + **Chuyển khoản** → trang chi tiết đơn hiện mã QR.
-4. `nv01` đăng nhập → **Đơn hàng** → thử duyệt đơn chuyển khoản → báo "cần xác nhận tiền" → bấm **Xác nhận đã nhận tiền** → **Duyệt** → **Lập hóa đơn** (tự ghi tiền thối 0đ) → in (hóa đơn có địa chỉ giao).
-5. Duyệt đơn COD → lập hóa đơn, nhập tiền khách đưa → in. Đơn mẫu **DH005** (chuyển khoản, chưa nhận tiền) dùng để demo bước 4 nếu cần.
+4. `nv01` đăng nhập → **Đơn hàng** → thử duyệt đơn chuyển khoản → báo "cần xác nhận tiền" → bấm **Xác nhận đã nhận tiền** → **Duyệt** → **Lập hóa đơn** → in (hóa đơn có địa chỉ giao và nhân viên lập).
+5. Duyệt đơn COD → giao xong bấm **Xác nhận đã thu COD & lập hóa đơn** → in. Đơn mẫu **DH005** (chuyển khoản, chưa nhận tiền) dùng để demo bước 4 nếu cần. Khách mở **Đơn hàng của tôi** xem/in lại hóa đơn.
 6. Duyệt **DH003** (đặt 10 Clean Code, tồn 5) → báo "Không đủ hàng".
 7. Tra cứu hóa đơn tháng 10/2026 → xem báo cáo doanh thu, top sách bán chạy.
 8. `khach02` đặt 1 cuốn COD rồi tự hủy ở "Đơn hàng của tôi".

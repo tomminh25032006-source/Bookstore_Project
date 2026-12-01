@@ -9,8 +9,8 @@ const CAY = [
   ['Quản lý tài khoản\ncá nhân', ['Đăng ký tài khoản', 'Đăng nhập hệ thống', 'Cập nhật hồ sơ, đổi mật khẩu', 'Quản lý sổ địa chỉ']],
   ['Quản lý sách\nvà khuyến mãi', ['Thêm sách', 'Sửa thông tin sách', 'Xóa sách', 'Thêm mã khuyến mãi', 'Sửa mã khuyến mãi', 'Xóa mã khuyến mãi']],
   ['Tra cứu sách', ['Xem danh sách sách', 'Tìm kiếm sách', 'Lọc, sắp xếp sách', 'Xem chi tiết sách']],
-  ['Đặt hàng', ['Quản lý giỏ hàng', 'Xác định địa chỉ giao hàng', 'Kiểm tra mã khuyến mãi', 'Lập đơn đặt hàng', 'Theo dõi đơn hàng', 'Tự hủy đơn hàng']],
-  ['Xử lý đơn hàng', ['Tra cứu đơn hàng', 'Xác nhận thanh toán chuyển khoản', 'Duyệt đơn hàng', 'Hủy đơn hàng']],
+  ['Đặt hàng', ['Quản lý giỏ hàng', 'Xác định địa chỉ giao hàng', 'Kiểm tra mã khuyến mãi', 'Lập đơn đặt hàng', 'Theo dõi đơn, xem hóa đơn', 'Tự hủy đơn hàng']],
+  ['Xử lý đơn hàng', ['Tra cứu đơn hàng', 'Xác nhận thanh toán chuyển khoản', 'Duyệt đơn hàng', 'Hủy đơn hàng', 'Xác nhận hoàn tiền']],
   ['Quản lý hóa đơn', ['Lập hóa đơn', 'In hóa đơn', 'Tra cứu hóa đơn']],
   ['Thống kê,\nbáo cáo', ['Thống kê doanh thu', 'Thống kê sách bán chạy', 'Thống kê sách sắp hết hàng']],
 ];

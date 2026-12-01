@@ -2,7 +2,7 @@
 // Cân bằng với mức đỉnh:
 //  NV -> 8.0 "Tiêu chí thống kê" = khoảng thời gian, kiểu thống kê + khoảng thời gian, số lượng + ngưỡng tồn kho
 //  8.0 -> NV "Báo cáo thống kê" = báo cáo doanh thu + danh sách sách bán chạy + danh sách sách sắp hết
-//  D6 -> 8.0 "Doanh thu"; D5 -> 8.0 "Chi tiết đơn đã duyệt"; D3 -> 8.0 "Thông tin sách, tồn kho"
+//  D6 -> 8.0 "Doanh thu, hóa đơn đã lập"; D5 -> 8.0 "Số liệu đơn hàng"; D3 -> 8.0 "Thông tin sách, tồn kho"
 const { S, F, LADDER } = require('./_chung');
 
 const L = LADDER({
@@ -19,14 +19,16 @@ const y = L.ys;
 const nodes = [
   ...L.nodes,
   S('D6', 690, y[0], 'D6', 'Hóa đơn', { w: 130 }),
+  S('D6b', 262, (y[0] + y[1]) / 2, 'D6', 'Hóa đơn', { w: 130, dup: true }),
   S('D5', 690, y[1] - 28, 'D5', 'Đơn hàng', { w: 130 }),
   S('D3', 690, (y[1] + y[2]) / 2 + 18, 'D3', 'Sách', { w: 130 }),
 ];
 const edges = [
   ...L.edges,
   F('D6', 'P81', 'Doanh thu'),
+  F('D6b', 'P82', 'Hóa đơn đã lập', { lp: [262, (y[0] + y[1]) / 2 + 30] }),
   F('D5', 'P81', 'Số đơn theo trạng thái', { t: 0.5 }),
-  F('D5', 'P82', 'Chi tiết đơn đã duyệt'),
+  F('D5', 'P82', 'Chi tiết đơn hàng'),
   F('D3', 'P82', 'Thông tin sách', { t: 0.55 }),
   F('D3', 'P83', 'Số lượng tồn', { t: 0.5 }),
 ];

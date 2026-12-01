@@ -18,7 +18,8 @@ Bookstore_Project/
 │       ├── 06_seed_data.sql            # mật khẩu BCrypt của "123456"
 │       ├── 07_report_queries.sql       # truy vấn kiểm thử / thống kê để chụp hình báo cáo
 │       ├── 08_upgrade_v2.sql           # nâng cấp CSDL bản cũ (không mất dữ liệu)
-│       └── 09_upgrade_v3.sql           # thêm giới tính, ngày sinh, CCCD
+│       ├── 09_upgrade_v3.sql           # thêm giới tính, ngày sinh, CCCD
+│       └── 10_upgrade_v4.sql           # chuẩn hóa bán online (PhanTramGiam, hoàn tiền, HOA_DON.MaNV)
 │
 ├── backend/                            # Spring Boot 3 · Java 17 · Maven
 │   ├── pom.xml
@@ -111,7 +112,7 @@ Bookstore_Project/
 │       └── pages/                      # mỗi file = 1 route
 │           ├── auth/   LoginForm, LoginPage, AdminLoginPage, RegisterPage
 │           ├── shop/   HomePage, BookListPage, BookDetailPage, CartPage, CheckoutPage, MyOrdersPage, MyOrderDetailPage,
-│           │           AccountPage (hồ sơ · sổ địa chỉ · đổi mật khẩu)
+│           │           MyOrderInvoicePage, AccountPage (hồ sơ · sổ địa chỉ · đổi mật khẩu)
 │           ├── account/ ProfileSettingsPage (hồ sơ của Nhân viên / Admin)
 │           ├── staff/  DashboardPage, OrderManagePage, OrderDetailPage, CreateInvoicePage, InvoiceListPage,
 │           │           InvoiceDetailPage, BookManagePage, PromotionManagePage, ReportPage

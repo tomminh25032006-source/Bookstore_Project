@@ -22,9 +22,9 @@ const nodes = [
   ]),
   T('DH', 470, 300, 'DON_HANG (D5)', [
     ['MaDon', 'varchar(10)', 'PK'], ['MaTK', 'varchar(10)', 'FK'], ['MaKM', 'varchar(10)', 'FK'],
-    ['NgayDat', 'datetime', ''], ['TrangThai', 'nvarchar(20)', ''], ['TenNguoiNhan', 'nvarchar(100)', ''],
-    ['SdtNguoiNhan', 'varchar(15)', ''], ['DiaChiGiao', 'nvarchar(500)', ''], ['GhiChu', 'nvarchar(255)', ''],
-    ['PhuongThucTT', 'nvarchar(30)', ''], ['TrangThaiTT', 'nvarchar(20)', ''],
+    ['PhanTramGiam', 'decimal(5,2)', ''], ['NgayDat', 'datetime', ''], ['TrangThai', 'nvarchar(20)', ''],
+    ['TenNguoiNhan', 'nvarchar(100)', ''], ['SdtNguoiNhan', 'varchar(15)', ''], ['DiaChiGiao', 'nvarchar(500)', ''],
+    ['GhiChu', 'nvarchar(255)', ''], ['PhuongThucTT', 'nvarchar(30)', ''], ['TrangThaiTT', 'nvarchar(20)', ''],
   ]),
   T('KM', 470, 62, 'KHUYEN_MAI (D4)', [
     ['MaKM', 'varchar(10)', 'PK'], ['PhanTramGiam', 'decimal(5,2)', ''], ['NgayHetHan', 'date', ''],
@@ -38,15 +38,15 @@ const nodes = [
     ['SoLuongTon', 'int', ''], ['AnhBia', 'nvarchar(500)', ''],
   ]),
   T('HD', 800, 560, 'HOA_DON (D6)', [
-    ['MaHoaDon', 'varchar(10)', 'PK'], ['MaDon', 'varchar(10)', 'FK'], ['TongTien', 'decimal(18,0)', ''],
-    ['TienKhachDua', 'decimal(18,0)', ''], ['TienThoi', 'decimal(18,0)', ''], ['NgayLap', 'datetime', ''],
+    ['MaHoaDon', 'varchar(10)', 'PK'], ['MaDon', 'varchar(10)', 'FK'], ['MaNV', 'varchar(10)', 'FK'],
+    ['TongTien', 'decimal(18,0)', ''], ['NgayLap', 'datetime', ''],
   ]),
 ];
 
 const R = (from, to, o) => ({ from, to, noArrow: true, sw: 1.5, ...o });
 const edges = [
   // NGUOI_DUNG 1 - n DON_HANG
-  R('ND', 'DH', { sa: [200, 235], ea: [470, 235], l1: '1', l2: 'n' }),
+  R('ND', 'DH', { sa: [200, 225], ea: [470, 225], l1: '1', l2: 'n' }),
   // NGUOI_DUNG 1 - n DIA_CHI
   R('ND', 'DC', { sa: [135, 165], ea: [135, 470], l1: '1', l2: 'n', l1side: -1, l2side: 1 }),
   // NGUOI_DUNG 1 - n NHAT_KY (MaTK có thể NULL)
@@ -58,7 +58,9 @@ const edges = [
   // SACH 1 - n CHI_TIET
   R('SA', 'CT', { sa: [800, 100], ea: [800, 300], l1: '1', l2: 'n', l1side: -1, l2side: 1 }),
   // DON_HANG 1 - 1 HOA_DON (MaDon UNIQUE)
-  R('DH', 'HD', { sa: [520, 300], pts: [[520, 560]], ea: [800, 560], l1: '1', l2: '1' }),
+  R('DH', 'HD', { sa: [520, 300], pts: [[520, 540]], ea: [800, 540], l1: '1', l2: '1' }),
+  // NGUOI_DUNG 1 - n HOA_DON (MaNV: nhân viên lập hóa đơn)
+  R('ND', 'HD', { sa: [250, 272], pts: [[298, 272], [298, 595]], ea: [685, 595], l1: '1', l2: 'n' }),
 ];
 
 for (const n of nodes) n.x += DX;

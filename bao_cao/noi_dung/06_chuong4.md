@@ -88,15 +88,15 @@ Dữ liệu mẫu có sẵn trong script SQL:
 4. Mở Giỏ hàng, điều chỉnh số lượng, bấm "Tiến hành đặt hàng".
 5. Ở trang Thanh toán: chọn địa chỉ giao (hoặc "Giao đến địa chỉ khác" để nhập mới, có thể tick lưu vào sổ địa chỉ); chọn "Thanh toán khi nhận hàng" hoặc "Chuyển khoản ngân hàng"; nhập mã khuyến mãi (ví dụ KM10) và bấm "Áp dụng"; bấm "Đặt hàng".
 6. Nếu chọn chuyển khoản, trang chi tiết đơn hiển thị mã QR và nội dung chuyển khoản là mã đơn; đơn được duyệt sau khi nhà sách xác nhận đã nhận tiền.
-7. Vào "Đơn hàng" để theo dõi trạng thái; với đơn còn chờ duyệt, chưa thanh toán có thể bấm "Hủy đơn hàng".
+7. Vào "Đơn hàng" để theo dõi trạng thái đơn, trạng thái hoàn tiền (nếu hủy đơn đã chuyển khoản), xem/in hóa đơn của đơn đã lập hóa đơn; với đơn còn chờ duyệt, chưa thanh toán có thể bấm "Hủy đơn hàng".
 8. Vào tên tài khoản (góc phải) để sửa thông tin cá nhân, quản lý sổ địa chỉ, đổi mật khẩu.
 
 ### Nhân viên bán hàng
 
 1. Đăng nhập tại `/login` bằng `nv01 / 123456`, hệ thống chuyển vào trang Tổng quan.
 2. Vào **Đơn hàng**, chọn tab "Chờ duyệt". Với đơn chuyển khoản, đối chiếu sao kê ngân hàng (nội dung = mã đơn, số tiền = tổng thanh toán) rồi bấm **"Xác nhận đã nhận tiền"**.
-3. Bấm **"Duyệt"** để duyệt đơn – tồn kho tự trừ; nếu thiếu hàng, hệ thống báo sách nào thiếu và không duyệt. Bấm **"Hủy"** để hủy đơn (đơn đã duyệt bị hủy sẽ được hoàn kho; đơn đã có hóa đơn thì không hủy được).
-4. Với đơn đã duyệt, bấm **"Lập hóa đơn"**: đơn COD nhập tiền khách đưa, hệ thống tính tiền thối; đơn chuyển khoản tự ghi đủ tiền. Bấm "Lưu & in hóa đơn" để in.
+3. Bấm **"Duyệt"** để duyệt đơn – tồn kho tự trừ; nếu thiếu hàng, hệ thống báo sách nào thiếu và không duyệt. Bấm **"Hủy"** để hủy đơn (đơn đã duyệt bị hủy sẽ được hoàn kho; đơn đã có hóa đơn thì không hủy được). Nếu hủy đơn đã nhận tiền chuyển khoản, đơn chuyển sang "Chờ hoàn tiền"; sau khi chuyển trả tiền cho khách, bấm lọc **"Chờ hoàn tiền"** → **"Xác nhận đã hoàn tiền"**.
+4. Với đơn đã duyệt, bấm **"Lập hóa đơn"**: đơn chuyển khoản bấm "Lưu & in hóa đơn" để in kẹp gói sách; đơn COD sau khi giao thành công và thu đủ tiền mặt bấm **"Xác nhận đã thu COD & lập hóa đơn"** để chốt doanh thu. Hệ thống tự lưu người lập hóa đơn.
 5. Vào **Hóa đơn** để tra cứu theo khoảng ngày, mã hóa đơn, mã đơn và in lại hóa đơn cũ.
 6. Vào **Quản lý sách** để thêm, sửa (kể cả cập nhật số lượng tồn khi nhập hàng), xóa sách; vào **Khuyến mãi** để quản lý mã.
 7. Vào **Thống kê** chọn khoảng thời gian để xem doanh thu theo ngày/tháng, top sách bán chạy và sách sắp hết.
@@ -118,12 +118,12 @@ Bảng: Kết quả kiểm thử tự động {#bang-kiem-thu}
 <!-- cot: 32,10,58 -->
 | Lớp kiểm thử | Số ca | Nội dung kiểm tra |
 |---|---|---|
-| OrderServiceTest | 13 | Đặt hàng thiếu địa chỉ, vượt tồn kho; duyệt đủ hàng, thiếu hàng (không cập nhật), duyệt đơn đã duyệt, hai nhân viên xử lý cùng lúc; duyệt đơn chuyển khoản chưa nhận tiền; xác nhận tiền cho đơn COD; hủy đơn đã duyệt (hoàn kho), hủy đơn đã có hóa đơn; người mua tự hủy đơn đã duyệt, đã chuyển khoản; xem đơn của người khác |
-| InvoiceServiceTest | 6 | Lập hóa đơn đơn COD (chuyển "Đã thanh toán"), đơn chuyển khoản (tiền thối 0); tiền khách đưa thiếu; đơn chưa duyệt; lập hóa đơn lần thứ hai |
+| OrderServiceTest | 16 | Đặt hàng thiếu địa chỉ, vượt tồn kho; duyệt đủ hàng, thiếu hàng (không cập nhật), duyệt đơn đã duyệt, hai nhân viên xử lý cùng lúc; duyệt đơn chuyển khoản chưa nhận tiền; xác nhận tiền cho đơn COD; hủy đơn đã duyệt (hoàn kho), hủy đơn chuyển khoản sang "Chờ hoàn tiền", xác nhận hoàn tiền (chặn khi không chờ hoàn tiền), hủy đơn đã có hóa đơn; người mua tự hủy đơn đã duyệt, đã chuyển khoản; xem đơn của người khác |
+| InvoiceServiceTest | 7 | Lập hóa đơn đơn COD (chuyển "Đã thanh toán"), đơn chuyển khoản đã/chưa nhận tiền, lưu người lập hóa đơn; chống lập hóa đơn khi đơn vừa bị hủy song song; đơn chưa duyệt; lập hóa đơn lần thứ hai; người mua xem hóa đơn của mình và chặn xem hóa đơn người khác |
 | ProfileServiceTest | 4 | Chống trùng địa chỉ khi thêm, khi lưu từ trang thanh toán; sửa địa chỉ giữ nguyên giá trị; CCCD trùng tài khoản khác |
-| OrderPricingServiceTest | 3 | Công thức tạm tính, chiết khấu, tổng tiền, làm tròn về đồng |
-| ApiSmokeTest | 7 | Kiểm thử tích hợp qua API: luồng đặt – duyệt – lập hóa đơn; chuyển khoản phải xác nhận tiền trước khi duyệt; hồ sơ và sổ địa chỉ; đặt vượt tồn và tự hủy đơn; Admin khóa tài khoản, phân quyền; đăng ký luôn là người mua; tổng quan và nhật ký đăng nhập thất bại |
-| **Tổng cộng** | **33** | **33/33 ca đạt** |
+| OrderPricingServiceTest | 4 | Công thức tạm tính, chiết khấu, tổng tiền, làm tròn về đồng; sửa phần trăm mã khuyến mãi không làm đổi tiền đơn cũ |
+| ApiSmokeTest | 7 | Kiểm thử tích hợp qua API: luồng đặt – duyệt – lập hóa đơn (lưu người lập), khách xem hóa đơn của mình, sửa % mã KM không đổi đơn cũ; chuyển khoản phải xác nhận tiền trước khi duyệt và luồng hủy sang Chờ hoàn tiền → Đã hoàn tiền; hồ sơ và sổ địa chỉ; đặt vượt tồn và tự hủy đơn; Admin khóa tài khoản, phân quyền; đăng ký luôn là người mua; tổng quan và nhật ký đăng nhập thất bại |
+| **Tổng cộng** | **38** | **38/38 ca đạt** |
 
 ### Kịch bản kiểm thử theo nghiệp vụ
 
@@ -132,13 +132,13 @@ Bảng: Kịch bản kiểm thử chức năng trên giao diện {#bang-kich-ban
 | STT | Thao tác | Kết quả mong đợi |
 |---|---|---|
 | 1 | Áp dụng mã KM20 khi đặt hàng | Báo "Mã khuyến mãi không hợp lệ hoặc đã hết hạn", giữ nguyên giá |
-| 2 | Đặt hàng COD có mã KM10 với địa chỉ mặc định | Tạo đơn "Chờ duyệt – Chưa thanh toán", chiết khấu 10% |
+| 2 | Đặt hàng COD có mã KM10 với địa chỉ mặc định; sau đó sửa mã KM10 thành 50% | Tạo đơn "Chờ duyệt – Chưa thanh toán", chiết khấu 10%; sửa mã KM10 xong đơn cũ vẫn giữ nguyên mức 10% |
 | 3 | Đặt hàng chuyển khoản, giao đến địa chỉ mới có tick "lưu vào sổ" | Đơn hiển thị mã QR; địa chỉ mới xuất hiện trong sổ địa chỉ |
 | 4 | Nhân viên duyệt đơn chuyển khoản chưa nhận tiền | Từ chối, yêu cầu xác nhận đã nhận tiền trước |
-| 5 | Xác nhận đã nhận tiền rồi duyệt, lập hóa đơn | Tồn kho giảm đúng số lượng; hóa đơn có tiền thối 0 đ |
+| 5 | Xác nhận đã nhận tiền rồi duyệt, lập hóa đơn; khách mở xem hóa đơn ở "Đơn hàng của tôi" | Tồn kho giảm đúng số lượng; hóa đơn ghi nhận nhân viên lập, khách xem và in được hóa đơn của mình |
 | 6 | Duyệt DH003 (đặt 10, tồn 5) | Báo "Không đủ hàng", nêu sách thiếu; tồn kho không đổi |
 | 7 | Hủy một đơn đã duyệt chưa có hóa đơn | Đơn "Đã hủy", tồn kho được cộng lại |
-| 8 | Lập hóa đơn COD với tiền khách đưa nhỏ hơn tổng tiền | Không cho lưu, báo tiền khách đưa không đủ |
+| 8 | Hủy đơn chuyển khoản đã nhận tiền → lọc "Chờ hoàn tiền" → bấm "Xác nhận đã hoàn tiền" | Đơn chuyển "Đã hủy – Chờ hoàn tiền" rồi sang "Đã hoàn tiền", nhật ký ghi PAYMENT_REFUND |
 | 9 | Khách tự hủy đơn chờ duyệt chưa thanh toán | Đơn chuyển "Đã hủy", nhật ký ghi hủy bởi khách |
 | 10 | Đăng nhập khach03 (bị khóa) và đăng nhập nv01 sai mật khẩu | Bị từ chối; nhật ký ghi 2 lần đăng nhập thất bại kèm lý do |
 | 11 | Đăng nhập tài khoản nhân viên tại /admin/login | Bị từ chối vì không phải Admin |

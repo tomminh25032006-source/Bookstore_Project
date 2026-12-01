@@ -10,7 +10,7 @@
 | Dữ liệu nằm trong trình duyệt của từng máy → Nhân viên không thấy đơn do Khách đặt ở máy khác | Dữ liệu tập trung ở SQL Server, mọi client gọi chung 1 REST API |
 | Không phân quyền thật, ai mở DevTools cũng sửa được dữ liệu | Spring Security + JWT, kiểm tra vai trò ở **server** |
 | Trigger trừ/hoàn kho trong `bookstore_db.sql` không được dùng tới | Backend cập nhật trạng thái đơn → trigger `trg_DonHang_CapNhatKho` chạy thật |
-| Tính tiền ở client, có thể bị sửa | Tổng tiền, chiết khấu, tiền thối được tính lại ở server |
+| Tính tiền ở client, có thể bị sửa | Tổng tiền, chiết khấu được tính lại ở server (chụp cứng % giảm lúc đặt) |
 | Không đáp ứng yêu cầu chấm: "Script SQL + Source code + CSDL có dữ liệu demo" | CSDL thật + dữ liệu mẫu + API |
 
 ## 2. Công nghệ sử dụng (Tech stack)
@@ -54,9 +54,10 @@
 |---|---|---|
 | NGUOI_DUNG | `TrangThaiTK`, `HoTen`, `SoDienThoai`, `Email`, `GioiTinh`, `NgaySinh`, `CCCD` | Khóa tài khoản thay vì xóa; thông tin hồ sơ. `GioiTinh` ∈ {Nam, Nữ, Khác}; `CCCD` 12 chữ số, không trùng (chỉ mục lọc `UX_NGUOI_DUNG_CCCD`, cho phép để trống) |
 | SACH | `AnhBia` | Đường dẫn ảnh bìa |
-| DON_HANG | `TenNguoiNhan`, `SdtNguoiNhan`, `DiaChiGiao`, `GhiChu`, `PhuongThucTT`, `TrangThaiTT` | Thông tin giao hàng (chép lúc đặt), phương thức & trạng thái thanh toán |
+| `DON_HANG` | `TenNguoiNhan`, `SdtNguoiNhan`, `DiaChiGiao`, `GhiChu`, `PhuongThucTT`, `TrangThaiTT`, `PhanTramGiam` | Thông tin giao hàng và % giảm giá chụp cứng lúc đặt; phương thức & 4 trạng thái thanh toán (`Chưa thanh toán`, `Đã thanh toán`, `Chờ hoàn tiền`, `Đã hoàn tiền`) |
+| `HOA_DON` | `MaNV` (bỏ `TienKhachDua`, `TienThoi`) | Lưu nhân viên lập hóa đơn; bỏ tiền khách đưa/tiền thối để đúng 100% bán online |
 
-- CSDL tạo bằng script bản cũ: chạy `database/scripts/08_upgrade_v2.sql` rồi `09_upgrade_v3.sql` (giới tính, ngày sinh, CCCD) để nâng cấp mà không mất dữ liệu.
+- CSDL tạo bằng script bản cũ: chạy `database/scripts/08_upgrade_v2.sql`, `09_upgrade_v3.sql` rồi `10_upgrade_v4.sql` để nâng cấp mà không mất dữ liệu.
 - Trigger `trg_DonHang_CapNhatKho` giữ vai trò **nơi duy nhất** thay đổi `SACH.SoLuongTon` khi duyệt/hủy đơn.
 
 ## 3. Kiến trúc tổng thể
@@ -196,7 +197,7 @@ UPDATE DON_HANG SET TrangThai = N'Đã duyệt' WHERE MaDon = ? AND TrangThai = 
 - Dùng `BigDecimal` trong Java, `number` trong TS (VNĐ không có phần lẻ). Làm tròn `RoundingMode.HALF_UP` về 0 chữ số thập phân (khớp `DECIMAL(18,0)`).
 - `CHI_TIET_DON_HANG.DonGiaBan` = `SACH.GiaBia` **tại thời điểm đặt**, do server gán (không nhận giá từ client).
 - Tổng tiền **luôn tính lại ở server**:
-  `TamTinh = Σ(SoLuong × DonGiaBan)`; `ChietKhau = TamTinh × PhanTramGiam / 100`; `TongTien = TamTinh − ChietKhau`; `TienThoi = TienKhachDua − TongTien`.
+  `TamTinh = Σ(SoLuong × DonGiaBan)`; `ChietKhau = TamTinh × PhanTramGiam / 100` (chụp cứng lúc đặt); `TongTien = TamTinh − ChietKhau`.
 
 ### QĐ-4: Sinh mã (MaTK, MaSach, MaDon, MaHoaDon)
 - Các khóa là `VARCHAR(10)` dạng `TK001`, `DH001`, `HD001`.
@@ -228,8 +229,8 @@ Danh sách có phân trang: `data = { items: [...], page, size, totalItems, tota
 |---|---|---|
 | Khi đặt | Đơn "Chờ duyệt", "Chưa thanh toán" | Đơn "Chờ duyệt", "Chưa thanh toán"; hiện mã VietQR + nội dung = mã đơn |
 | Trước khi duyệt | Không cần gì thêm | Nhân viên đối chiếu sao kê → **Xác nhận đã nhận tiền** → "Đã thanh toán". Chưa xác nhận thì **không duyệt được** |
-| Lập hóa đơn | Nhập tiền khách đưa cho người giao, tính tiền thối; xong chuyển "Đã thanh toán" | Tự ghi tiền khách đưa = tổng tiền, tiền thối = 0 |
-| Hủy đơn đã nhận tiền | – | Cho phép, nhật ký ghi "cần hoàn tiền" – nhân viên hoàn tiền thủ công |
+| Lập hóa đơn | Xác nhận đã giao sách & thu đủ tiền mặt COD; lưu hóa đơn (kèm `MaNV`), chuyển "Đã thanh toán" | Lưu hóa đơn (kèm `MaNV`) để in kẹp theo gói hàng |
+| Hủy đơn đã nhận tiền | – | Chuyển sang **`Chờ hoàn tiền`** → nhân viên hoàn tiền xong bấm **Xác nhận hoàn tiền** (`Đã hoàn tiền`) |
 - Không tích hợp cổng thanh toán thật (ngoài phạm vi đồ án). Mã QR tạo bằng dịch vụ ảnh `img.vietqr.io` với **tài khoản minh họa**.
 - Trạng thái thanh toán (`TrangThaiTT`) tách riêng trạng thái đơn (`TrangThai`) nên trigger tồn kho giữ nguyên.
 

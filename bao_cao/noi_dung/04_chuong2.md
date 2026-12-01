@@ -27,13 +27,13 @@ Bảng: Các luồng dữ liệu trên sơ đồ ngữ cảnh {#bang-luong-ngu-c
 | Tiêu chí tra cứu sách | KH → Hệ thống | Từ khóa, thể loại, khoảng giá, cách sắp xếp, mã sách |
 | Thông tin sách | Hệ thống → KH | Danh sách sách, chi tiết sách, số lượng còn |
 | Thông tin đặt hàng | KH → Hệ thống | Sách và số lượng, địa chỉ giao, mã khuyến mãi, phương thức thanh toán, ghi chú; mã đơn cần xem, đơn cần hủy |
-| Thông tin đơn hàng | Hệ thống → KH | Giỏ hàng, kết quả kiểm tra mã, đơn đã đặt và thông tin chuyển khoản, trạng thái đơn |
+| Thông tin đơn hàng | Hệ thống → KH | Giỏ hàng, kết quả kiểm tra mã, đơn đã đặt và thông tin chuyển khoản, trạng thái đơn, hóa đơn bán hàng |
 | Thông tin quản trị hệ thống | QTV → Hệ thống | Điều kiện tra cứu, thông tin tài khoản mới/cần sửa, vai trò mới, mật khẩu mới, tài khoản cần khóa/mở khóa, điều kiện lọc nhật ký |
 | Kết quả quản trị hệ thống | Hệ thống → QTV | Danh sách tài khoản, nhật ký và số liệu tổng quan |
 | Thông tin sách, khuyến mãi | NV → Hệ thống | Thông tin sách và mã khuyến mãi cần thêm, sửa, xóa |
-| Thông tin xử lý đơn hàng | NV → Hệ thống | Điều kiện lọc đơn, mã đơn đã nhận tiền, cần duyệt, cần hủy |
+| Thông tin xử lý đơn hàng | NV → Hệ thống | Điều kiện lọc đơn, mã đơn đã nhận tiền, cần duyệt, cần hủy, đã hoàn tiền |
 | Thông tin đơn hàng cần xử lý | Hệ thống → NV | Danh sách đơn hàng, thông báo không đủ hàng |
-| Thông tin lập, tra cứu hóa đơn | NV → Hệ thống | Mã đơn và tiền khách đưa, mã hóa đơn cần in, khoảng thời gian tra cứu |
+| Thông tin lập, tra cứu hóa đơn | NV → Hệ thống | Mã đơn cần lập hóa đơn, mã hóa đơn cần in, khoảng thời gian tra cứu |
 | Hóa đơn bán hàng | Hệ thống → NV | Hóa đơn bản in, danh sách hóa đơn |
 | Tiêu chí thống kê | NV → Hệ thống | Khoảng thời gian, kiểu thống kê, ngưỡng tồn kho |
 | Báo cáo thống kê | Hệ thống → NV | Báo cáo doanh thu, sách bán chạy, sách sắp hết hàng |
@@ -46,7 +46,7 @@ DFD mức đỉnh phân rã tiến trình 0 thành 8 tiến trình, mỗi tiến
 
 Một số điểm cần lưu ý khi đọc sơ đồ:
 
-- Kho **D7 Nhật ký hệ thống** được hầu hết tiến trình ghi vào nên được vẽ lặp ở ba vị trí; kho **D3 Sách** được vẽ lặp hai lần (một bên phục vụ phía khách hàng, một bên phục vụ phía nhân viên). Bản vẽ lặp có thêm vạch dọc trong ô số hiệu.
+- Kho **D7 Nhật ký hệ thống** được hầu hết tiến trình ghi vào nên được vẽ lặp ở ba vị trí; kho **D3 Sách**, **D6 Hóa đơn** và **D1 Tài khoản** được vẽ lặp khi phục vụ nhiều nhóm tiến trình ở hai phía sơ đồ. Bản vẽ lặp có thêm vạch dọc trong ô số hiệu.
 - Các tiến trình không trao đổi dữ liệu trực tiếp với nhau mà thông qua kho, vì chúng xảy ra vào những thời điểm khác nhau: khách đặt hàng (5.0) ghi đơn vào D5, sau đó nhân viên mới đọc D5 để duyệt (6.0), rồi lập hóa đơn (7.0).
 - Do cấu trúc liên kết giữa các tiến trình 6.0, 7.0, 8.0 với hai kho D5, D6 và tác nhân Nhân viên, không thể vẽ mà không có chỗ cắt; chỗ cắt duy nhất (luồng "Hóa đơn của đơn hàng" đi qua cặp luồng thống kê) được đánh dấu bằng cầu vượt.
 
@@ -58,8 +58,8 @@ Bảng: Các tiến trình của DFD mức đỉnh {#bang-tien-trinh-dinh}
 | 2.0 | Quản lý tài khoản cá nhân | Đăng ký, đăng nhập, hồ sơ, mật khẩu, sổ địa chỉ | Khách hàng, Nhân viên, Quản trị viên |
 | 3.0 | Quản lý sách và khuyến mãi | Thêm, sửa, xóa sách và mã khuyến mãi | Nhân viên |
 | 4.0 | Tra cứu sách | Xem, tìm kiếm, lọc, sắp xếp, xem chi tiết sách | Khách hàng |
-| 5.0 | Đặt hàng | Giỏ hàng, địa chỉ giao, mã khuyến mãi, lập đơn, theo dõi, tự hủy | Khách hàng |
-| 6.0 | Xử lý đơn hàng | Tra cứu, xác nhận chuyển khoản, duyệt (trừ kho), hủy (hoàn kho) | Nhân viên |
+| 5.0 | Đặt hàng | Giỏ hàng, địa chỉ giao, mã khuyến mãi, lập đơn, theo dõi, xem hóa đơn, tự hủy | Khách hàng |
+| 6.0 | Xử lý đơn hàng | Tra cứu, xác nhận chuyển khoản, duyệt (trừ kho), hủy (hoàn kho), xác nhận hoàn tiền | Nhân viên |
 | 7.0 | Quản lý hóa đơn | Lập, in, tra cứu hóa đơn | Nhân viên |
 | 8.0 | Thống kê, báo cáo | Doanh thu, sách bán chạy, sách sắp hết | Nhân viên |
 
@@ -121,43 +121,44 @@ Bốn tiến trình con cùng đọc kho D3 và trả kết quả cho Khách hà
 - **5.1 Quản lý giỏ hàng**: đọc giá bìa, số lượng tồn từ D3; số lượng trong giỏ không vượt quá tồn. Giỏ hàng là bản nháp phía người dùng, chưa phải đơn hàng.
 - **5.2 Xác định địa chỉ giao hàng**: đọc sổ địa chỉ D2 để khách chọn địa chỉ có sẵn (mặc định được chọn sẵn) hoặc nhập địa chỉ mới.
 - **5.3 Kiểm tra mã khuyến mãi**: đọc D4, báo mã hợp lệ (còn hạn) hoặc không hợp lệ.
-- **5.4 Lập đơn đặt hàng**: nhận thông tin đơn đặt hàng (sách, số lượng, mã khuyến mãi, địa chỉ giao, phương thức thanh toán, ghi chú); kiểm tra lại tồn kho (D3) và mã khuyến mãi (D4) ngay lúc đặt; chép giá bìa thành đơn giá bán; lấy địa chỉ khách đã chọn trong D2 (hoặc địa chỉ mới nhập) chép vào đơn, nếu khách tick "lưu vào sổ địa chỉ" thì ghi địa chỉ mới vào D2; ghi đơn mới vào D5 với trạng thái "Chờ duyệt – Chưa thanh toán"; ghi nhật ký; trả đơn đã đặt kèm thông tin chuyển khoản (mã QR) nếu khách chọn chuyển khoản.
-- **5.5 Theo dõi đơn hàng**: đọc đơn của khách trong D5, trả trạng thái đơn và thanh toán.
+- **5.4 Lập đơn đặt hàng**: nhận thông tin đơn đặt hàng (sách, số lượng, mã khuyến mãi, địa chỉ giao, phương thức thanh toán, ghi chú); kiểm tra lại tồn kho (D3) và mã khuyến mãi (D4) ngay lúc đặt; chép giá bìa thành đơn giá bán và chụp cứng phần trăm giảm giá vào đơn; lấy địa chỉ khách đã chọn trong D2 (hoặc địa chỉ mới nhập) chép vào đơn, nếu khách tick "lưu vào sổ địa chỉ" thì ghi địa chỉ mới vào D2; ghi đơn mới vào D5 với trạng thái "Chờ duyệt – Chưa thanh toán"; ghi nhật ký; trả đơn đã đặt kèm thông tin chuyển khoản (mã QR) nếu khách chọn chuyển khoản.
+- **5.5 Theo dõi đơn, xem hóa đơn**: đọc đơn của khách trong D5 và hóa đơn tương ứng (nếu có) trong D6, trả trạng thái đơn, tình trạng thanh toán/hoàn tiền và hóa đơn bán hàng cho khách xem/in.
 - **5.6 Tự hủy đơn hàng**: đọc D5 kiểm tra đơn còn "Chờ duyệt" và "Chưa thanh toán", ghi trạng thái đã hủy và nhật ký.
 
-**Cân bằng với mức đỉnh**: luồng gộp "Thông tin đặt hàng" và "Thông tin đơn hàng" được tách thành các luồng vào/ra của 5.1 – 5.6; các luồng với D2, D3, D4, D5, D7 giữ đúng tên như mức đỉnh ("Đơn hàng mới, đơn đã hủy" gồm "Đơn hàng mới" của 5.4 và "Đơn đã hủy" của 5.6). Kho D2 vẽ lặp ở bên phải để luồng của 5.4 không cắt các luồng khác.
+**Cân bằng với mức đỉnh**: luồng gộp "Thông tin đặt hàng" và "Thông tin đơn hàng" được tách thành các luồng vào/ra của 5.1 – 5.6; các luồng với D2, D3, D4, D5, D6, D7 giữ đúng tên như mức đỉnh ("Đơn hàng mới, đơn đã hủy" gồm "Đơn hàng mới" của 5.4 và "Đơn đã hủy" của 5.6). Kho D2 vẽ lặp ở bên phải để luồng của 5.4 không cắt các luồng khác.
 
 ### DFD dưới đỉnh tiến trình 6.0 – Xử lý đơn hàng
 
 ![DFD dưới đỉnh tiến trình 6.0 – Xử lý đơn hàng](so_do/png/09_dfd_6.png){#hinh-dfd-6}
 
-- **6.1 Tra cứu đơn hàng**: đọc D5 theo điều kiện lọc (trạng thái, khoảng ngày, mã đơn, khách hàng).
+- **6.1 Tra cứu đơn hàng**: đọc D5 theo điều kiện lọc (trạng thái, trạng thái thanh toán, khoảng ngày, mã đơn, khách hàng).
 - **6.2 Xác nhận thanh toán chuyển khoản**: nhân viên đối chiếu sao kê ngân hàng (nội dung chuyển khoản là mã đơn) rồi xác nhận; chỉ áp dụng cho đơn chuyển khoản chưa hủy, chưa thanh toán.
 - **6.3 Duyệt đơn hàng**: đọc chi tiết đơn, trạng thái thanh toán (D5) và số lượng tồn (D3). Nếu đủ hàng và (đơn COD hoặc đã nhận tiền) thì ghi trạng thái "Đã duyệt" và trừ kho; nếu thiếu thì trả "Thông báo không đủ hàng" liệt kê sách thiếu.
-- **6.4 Hủy đơn hàng**: đọc D6 để kiểm tra đơn đã có hóa đơn chưa; nếu đơn đã duyệt và chưa có hóa đơn thì hoàn kho vào D3.
+- **6.4 Hủy đơn hàng**: đọc D6 để kiểm tra đơn đã có hóa đơn chưa; nếu đơn đã duyệt và chưa có hóa đơn thì hoàn kho vào D3. Nếu đơn đã nhận tiền chuyển khoản, hệ thống đồng thời chuyển trạng thái thanh toán sang "Chờ hoàn tiền".
+- **6.5 Xác nhận hoàn tiền**: nhân viên sau khi chuyển trả lại tiền cho khách bấm xác nhận trên đơn "Đã hủy – Chờ hoàn tiền" để chuyển sang "Đã hoàn tiền" và ghi nhật ký vào D7.
 - Việc trừ/hoàn kho được cài đặt bằng trigger trên bảng đơn hàng, là nơi duy nhất thay đổi số lượng tồn khi duyệt/hủy.
 
-**Cân bằng với mức đỉnh**: "Thông tin xử lý đơn hàng" = điều kiện lọc + mã đơn đã nhận tiền + mã đơn cần duyệt + mã đơn cần hủy; "Thông tin đơn hàng cần xử lý" = danh sách đơn + thông báo không đủ hàng; "Số lượng tồn mới" gồm trừ kho (6.3) và hoàn kho (6.4).
+**Cân bằng với mức đỉnh**: "Thông tin xử lý đơn hàng" = điều kiện lọc + mã đơn đã nhận tiền + mã đơn cần duyệt + mã đơn cần hủy + mã đơn đã hoàn tiền; "Thông tin đơn hàng cần xử lý" = danh sách đơn + thông báo không đủ hàng; "Số lượng tồn mới" gồm trừ kho (6.3) và hoàn kho (6.4).
 
 ### DFD dưới đỉnh tiến trình 7.0 – Quản lý hóa đơn
 
 ![DFD dưới đỉnh tiến trình 7.0 – Quản lý hóa đơn](so_do/png/10_dfd_7.png){#hinh-dfd-7}
 
-- **7.1 Lập hóa đơn**: nhận mã đơn (đã duyệt) và tiền khách đưa; đọc chi tiết đơn (D5), phần trăm giảm (D4), kiểm tra đơn chưa có hóa đơn (D6); tính tổng tiền và tiền thối; ghi hóa đơn mới vào D6, cập nhật trạng thái thanh toán của đơn và ghi nhật ký. Với đơn chuyển khoản, tiền khách đưa bằng tổng tiền, tiền thối bằng 0.
-- **7.2 In hóa đơn**: đọc thông tin hóa đơn (D6) và chi tiết đơn (D5) để xuất hóa đơn bản in.
+- **7.1 Lập hóa đơn**: nhận mã đơn (đã duyệt; nếu chuyển khoản phải đã nhận tiền; nếu COD nghĩa là đã giao hàng và thu đủ tiền); đọc chi tiết đơn (D5) đã có sẵn phần trăm giảm giá, kiểm tra đơn chưa có hóa đơn (D6), đọc thông tin nhân viên lập từ D1; tính tổng tiền; ghi hóa đơn mới (kèm mã nhân viên lập) vào D6, cập nhật trạng thái thanh toán của đơn thành "Đã thanh toán" và ghi nhật ký.
+- **7.2 In hóa đơn**: đọc thông tin hóa đơn (D6) và chi tiết đơn (D5) để xuất hóa đơn bản in (kèm tên nhân viên lập).
 - **7.3 Tra cứu hóa đơn**: đọc D6 theo khoảng thời gian, từ khóa, trả danh sách hóa đơn.
 
-**Cân bằng với mức đỉnh**: "Thông tin lập, tra cứu hóa đơn" = mã đơn và tiền khách đưa + mã hóa đơn cần in + khoảng thời gian, từ khóa; "Hóa đơn bán hàng" = hóa đơn bản in + danh sách hóa đơn; "Thông tin hóa đơn" (D6 → 7.0) gồm hóa đơn đã lập và thông tin hóa đơn.
+**Cân bằng với mức đỉnh**: "Thông tin lập, tra cứu hóa đơn" = mã đơn cần lập hóa đơn + mã hóa đơn cần in + khoảng thời gian, từ khóa; "Hóa đơn bán hàng" = hóa đơn bản in + danh sách hóa đơn; "Thông tin hóa đơn" (D6 → 7.0) gồm hóa đơn đã lập và thông tin hóa đơn.
 
 ### DFD dưới đỉnh tiến trình 8.0 – Thống kê, báo cáo
 
 ![DFD dưới đỉnh tiến trình 8.0 – Thống kê, báo cáo](so_do/png/11_dfd_8.png){#hinh-dfd-8}
 
 - **8.1 Thống kê doanh thu**: đọc tổng tiền và ngày lập từ D6, nhóm theo ngày hoặc tháng (doanh thu tính trên hóa đơn); đọc D5 để đếm số đơn chờ duyệt, đã duyệt, đã hủy trong khoảng thời gian.
-- **8.2 Thống kê sách bán chạy**: đọc chi tiết các đơn đã duyệt (D5) và tên sách (D3), xếp hạng theo số lượng bán.
+- **8.2 Thống kê sách bán chạy**: đọc danh sách hóa đơn đã lập trong khoảng thời gian từ D6, ghép với chi tiết đơn hàng (D5) và tên sách (D3), xếp hạng theo số lượng bán (bảo đảm đồng bộ số liệu với 8.1).
 - **8.3 Thống kê sách sắp hết hàng**: đọc số lượng tồn (D3), liệt kê sách có tồn dưới ngưỡng (mặc định 5).
 
-**Cân bằng với mức đỉnh**: "Tiêu chí thống kê" và "Báo cáo thống kê" được tách thành 3 cặp luồng tương ứng; "Thông tin sách, tồn kho" gồm "Thông tin sách" (8.2) và "Số lượng tồn" (8.3); "Số liệu đơn hàng" gồm "Số đơn theo trạng thái" (8.1) và "Chi tiết đơn đã duyệt" (8.2).
+**Cân bằng với mức đỉnh**: "Tiêu chí thống kê" và "Báo cáo thống kê" được tách thành 3 cặp luồng tương ứng; "D6 → 8.0" gồm "Doanh thu" (8.1) và "Hóa đơn đã lập" (8.2); "Thông tin sách, tồn kho" gồm "Thông tin sách" (8.2) và "Số lượng tồn" (8.3); "Số liệu đơn hàng" gồm "Số đơn theo trạng thái" (8.1) và "Chi tiết đơn hàng" (8.2).
 
 ## Từ điển dữ liệu
 
@@ -177,10 +178,10 @@ Bảng: Thành phần của các luồng dữ liệu gộp {#bang-luong-gop}
 | Tiêu chí tra cứu sách | 4.0 | Trang danh mục cần xem; Từ khóa tìm kiếm; Thể loại, khoảng giá, cách sắp xếp; Mã sách |
 | Thông tin sách | 4.0 | Danh sách sách; Kết quả tìm kiếm; Danh sách sách đã lọc; Chi tiết sách, số lượng tồn |
 | Thông tin đặt hàng | 5.0 | Sách chọn mua, số lượng; Địa chỉ chọn hoặc nhập mới; Mã khuyến mãi; Thông tin đơn đặt hàng; Mã đơn cần xem; Đơn hàng cần hủy |
-| Thông tin đơn hàng | 5.0 | Giỏ hàng; Địa chỉ giao hàng; Kết quả kiểm tra mã; Đơn hàng đã đặt, thông tin chuyển khoản; Trạng thái đơn hàng |
-| Thông tin xử lý đơn hàng | 6.0 | Điều kiện lọc đơn hàng; Mã đơn đã nhận tiền; Mã đơn cần duyệt; Mã đơn cần hủy |
+| Thông tin đơn hàng | 5.0 | Giỏ hàng; Địa chỉ giao hàng; Kết quả kiểm tra mã; Đơn hàng đã đặt, thông tin chuyển khoản; Trạng thái đơn, hóa đơn bán hàng |
+| Thông tin xử lý đơn hàng | 6.0 | Điều kiện lọc đơn hàng; Mã đơn đã nhận tiền; Mã đơn cần duyệt; Mã đơn cần hủy; Mã đơn đã hoàn tiền |
 | Thông tin đơn hàng cần xử lý | 6.0 | Danh sách đơn hàng; Thông báo không đủ hàng |
-| Thông tin lập, tra cứu hóa đơn | 7.0 | Mã đơn, tiền khách đưa; Mã hóa đơn cần in; Khoảng thời gian, từ khóa |
+| Thông tin lập, tra cứu hóa đơn | 7.0 | Mã đơn cần lập hóa đơn; Mã hóa đơn cần in; Khoảng thời gian, từ khóa |
 | Hóa đơn bán hàng | 7.0 | Hóa đơn bán hàng (bản in); Danh sách hóa đơn |
 | Tiêu chí thống kê | 8.0 | Khoảng thời gian, kiểu thống kê; Khoảng thời gian, số lượng; Ngưỡng tồn kho |
 | Báo cáo thống kê | 8.0 | Báo cáo doanh thu; Danh sách sách bán chạy; Danh sách sách sắp hết |
@@ -195,13 +196,13 @@ Bảng: Thành phần dữ liệu của các kho {#bang-thanh-phan-kho}
 | D2 Sổ địa chỉ | Mã địa chỉ, mã tài khoản, tên người nhận, số điện thoại, số nhà – tên đường, phường/xã, tỉnh/thành, mặc định |
 | D3 Sách | Mã sách, tên sách, thể loại, tác giả, nhà xuất bản, giá bìa, số lượng tồn, ảnh bìa |
 | D4 Khuyến mãi | Mã khuyến mãi, phần trăm giảm, ngày hết hạn |
-| D5 Đơn hàng | Mã đơn, mã tài khoản, mã khuyến mãi, ngày đặt, trạng thái đơn, người nhận, số điện thoại người nhận, địa chỉ giao, ghi chú, phương thức thanh toán, trạng thái thanh toán; {mã sách, số lượng, đơn giá bán} lặp lại cho từng sách trong đơn |
-| D6 Hóa đơn | Mã hóa đơn, mã đơn, tổng tiền, tiền khách đưa, tiền thối, ngày lập |
+| D5 Đơn hàng | Mã đơn, mã tài khoản, mã khuyến mãi, phần trăm giảm, ngày đặt, trạng thái đơn, người nhận, số điện thoại người nhận, địa chỉ giao, ghi chú, phương thức thanh toán, trạng thái thanh toán; {mã sách, số lượng, đơn giá bán} lặp lại cho từng sách trong đơn |
+| D6 Hóa đơn | Mã hóa đơn, mã đơn, mã nhân viên lập, tổng tiền, ngày lập |
 | D7 Nhật ký hệ thống | Mã nhật ký, mã tài khoản, tên đăng nhập, hành động, đối tượng, mã đối tượng, nội dung, địa chỉ IP, thời gian |
 
 ## Phân tích xử lý vòng đời đơn hàng
 
-Đơn hàng có hai thuộc tính trạng thái độc lập: **trạng thái đơn** (Chờ duyệt / Đã duyệt / Đã hủy) quyết định việc trừ – hoàn kho, và **trạng thái thanh toán** (Chưa thanh toán / Đã thanh toán). Tách riêng hai trạng thái giúp trigger tồn kho chỉ phụ thuộc vào trạng thái đơn.
+Đơn hàng có hai thuộc tính trạng thái độc lập: **trạng thái đơn** (Chờ duyệt / Đã duyệt / Đã hủy) quyết định việc trừ – hoàn kho, và **trạng thái thanh toán** (Chưa thanh toán / Đã thanh toán / Chờ hoàn tiền / Đã hoàn tiền). Tách riêng hai trạng thái giúp trigger tồn kho chỉ phụ thuộc vào trạng thái đơn và bảo đảm cập nhật nguyên tử chống xung đột.
 
 Bảng: Chuyển trạng thái đơn hàng hợp lệ {#bang-trang-thai-don}
 <!-- cot: 18,26,56 -->
@@ -219,14 +220,14 @@ Bảng: Chuyển trạng thái thanh toán {#bang-trang-thai-tt}
 | Từ | Sang | Điều kiện |
 |---|---|---|
 | Chưa thanh toán | Đã thanh toán | Đơn chuyển khoản: nhân viên xác nhận đã nhận tiền (trước khi duyệt) |
-| Chưa thanh toán | Đã thanh toán | Đơn COD: nhân viên lập hóa đơn sau khi người giao hàng thu tiền |
-| Đã thanh toán | (giữ nguyên) | Nếu đơn bị hủy sau khi đã nhận tiền chuyển khoản, nhân viên hoàn tiền thủ công và nhật ký ghi "cần hoàn tiền" |
+| Chưa thanh toán | Đã thanh toán | Đơn COD: nhân viên xác nhận đã giao hàng & thu đủ tiền khi lập hóa đơn |
+| Đã thanh toán | Chờ hoàn tiền | Đơn chuyển khoản đã nhận tiền bị nhân viên hủy (cùng câu cập nhật trạng thái đơn) |
+| Chờ hoàn tiền | Đã hoàn tiền | Nhân viên chuyển khoản hoàn lại tiền cho khách và bấm xác nhận hoàn tiền |
 
 Công thức tính tiền thống nhất cho cả đơn hàng và hóa đơn:
 
 - Tạm tính = Σ(số lượng × đơn giá bán) trên các dòng chi tiết đơn.
-- Chiết khấu = Tạm tính × phần trăm giảm / 100 (bằng 0 nếu đơn không dùng mã).
+- Chiết khấu = Tạm tính × phần trăm giảm / 100 (bằng 0 nếu đơn không dùng mã; phần trăm giảm được chụp cứng vào đơn lúc đặt).
 - Tổng tiền = Tạm tính − Chiết khấu, làm tròn đến đồng.
-- Tiền thối = Tiền khách đưa − Tổng tiền (đơn COD); với đơn chuyển khoản tiền thối bằng 0.
 
-Ví dụ với đơn mẫu DH002: sách S002 (79.000 đ × 1) và S005 (189.000 đ × 1), mã KM10 giảm 10%: tạm tính 268.000 đ, chiết khấu 26.800 đ, tổng tiền 241.200 đ; khách đưa 250.000 đ, tiền thối 8.800 đ.
+Ví dụ với đơn mẫu DH002: sách S002 (79.000 đ × 1) và S005 (189.000 đ × 1), mã KM10 giảm 10% (lưu sẵn 10% trên đơn): tạm tính 268.000 đ, chiết khấu 26.800 đ, tổng tiền 241.200 đ. Nếu sau này mã KM10 bị sửa thành 50%, đơn DH002 và hóa đơn HD002 vẫn giữ nguyên mức giảm 10% và tổng tiền 241.200 đ.
