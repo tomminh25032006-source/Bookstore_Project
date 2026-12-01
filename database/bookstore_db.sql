@@ -1,7 +1,7 @@
 -- =======================================================
 -- SCRIPT GỘP – sinh từ database/scripts/01..06 (chạy 1 lần trên SSMS)
 -- Muốn sửa, hãy sửa file trong scripts/ rồi gộp lại.
--- CSDL đã tạo bằng bản cũ: chạy scripts/08_upgrade_v2.sql, 09_upgrade_v3.sql rồi 10_upgrade_v4.sql thay vì file này.
+-- CSDL đã tạo bằng bản cũ: chạy scripts/08_upgrade_v2.sql, 09_upgrade_v3.sql, 10_upgrade_v4.sql rồi 11_upgrade_v5.sql thay vì file này.
 -- =======================================================
 
 -- =======================================================
@@ -100,7 +100,7 @@ CREATE TABLE DON_HANG (
     CONSTRAINT FK_DON_HANG_NGUOI_DUNG FOREIGN KEY (MaTK) REFERENCES NGUOI_DUNG(MaTK),
     CONSTRAINT FK_DON_HANG_KHUYEN_MAI FOREIGN KEY (MaKM) REFERENCES KHUYEN_MAI(MaKM),
     CONSTRAINT CK_DON_HANG_PhanTramGiam CHECK (PhanTramGiam >= 0 AND PhanTramGiam <= 100),
-    CONSTRAINT CK_DON_HANG_TrangThai CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt', N'Đã hủy')),
+    CONSTRAINT CK_DON_HANG_TrangThai CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt', N'Đang giao', N'Hoàn thành', N'Đã hủy')),
     CONSTRAINT CK_DON_HANG_PhuongThucTT CHECK (PhuongThucTT IN (N'Thanh toán khi nhận hàng', N'Chuyển khoản')),
     CONSTRAINT CK_DON_HANG_TrangThaiTT CHECK (TrangThaiTT IN (N'Chưa thanh toán', N'Đã thanh toán', N'Chờ hoàn tiền', N'Đã hoàn tiền'))
 );
@@ -165,9 +165,10 @@ GO
 
 -- =======================================================
 -- 04. TRIGGER CẬP NHẬT TỒN KHO
--- Chờ duyệt -> Đã duyệt : trừ kho (báo lỗi 'Không đủ hàng' nếu thiếu)
--- Đã duyệt  -> Đã hủy   : hoàn kho
--- Chờ duyệt -> Đã hủy   : chưa trừ kho nên không đổi
+-- Chờ duyệt -> Đã duyệt            : trừ kho (báo lỗi 'Không đủ hàng' nếu thiếu)
+-- Đã duyệt / Đang giao -> Đã hủy    : hoàn kho (hủy khi đóng gói hoặc giao thất bại)
+-- Chờ duyệt -> Đã hủy               : chưa trừ kho nên không đổi
+-- Đã duyệt -> Đang giao -> Hoàn thành: không đổi kho
 -- Backend KHÔNG tự cộng/trừ SoLuongTon, chỉ đổi DON_HANG.TrangThai.
 -- =======================================================
 USE SellingBookManagement;
@@ -193,13 +194,13 @@ BEGIN
     WHERE d.TrangThai = N'Chờ duyệt' AND i.TrangThai = N'Đã duyệt'
     GROUP BY ct.MaSach;
 
-    -- Các đơn vừa chuyển Đã duyệt -> Đã hủy (đã trừ kho trước đó)
+    -- Các đơn vừa chuyển Đã duyệt / Đang giao -> Đã hủy (đã trừ kho trước đó)
     INSERT INTO @Huy
     SELECT ct.MaSach, SUM(ct.SoLuong)
     FROM inserted i
     JOIN deleted d ON d.MaDon = i.MaDon
     JOIN CHI_TIET_DON_HANG ct ON ct.MaDon = i.MaDon
-    WHERE d.TrangThai = N'Đã duyệt' AND i.TrangThai = N'Đã hủy'
+    WHERE d.TrangThai IN (N'Đã duyệt', N'Đang giao') AND i.TrangThai = N'Đã hủy'
     GROUP BY ct.MaSach;
 
     -- Kiểm tra tồn kho trước khi duyệt
@@ -300,11 +301,15 @@ UPDATE DON_HANG SET TrangThai = N'Đã hủy' WHERE MaDon = 'DH004';
 -- DH005 (chuyển khoản, chưa nhận tiền) để demo "Xác nhận đã nhận tiền" rồi mới duyệt
 GO
 
--- Lập hóa đơn cho các đơn đã duyệt và đã thu tiền (nhân viên nv01 = TK002 lập)
+-- DH001, DH002: bàn giao vận chuyển rồi giao thành công (không đổi kho)
+UPDATE DON_HANG SET TrangThai = N'Đang giao' WHERE MaDon IN ('DH001', 'DH002');
+GO
+
+-- Giao thành công: lập hóa đơn, thu tiền COD, đơn hoàn thành (nhân viên nv01 = TK002 lập)
 -- DH001: 2*86000 + 45000 = 217000 | DH002: (79000 + 189000) * 90% = 241200
 INSERT INTO HOA_DON (MaHoaDon, MaDon, MaNV, TongTien, NgayLap) VALUES
 ('HD001', 'DH001', 'TK002', 217000, '2026-10-01 09:40'),
 ('HD002', 'DH002', 'TK002', 241200, '2026-10-02 15:00');
-UPDATE DON_HANG SET TrangThaiTT = N'Đã thanh toán' WHERE MaDon IN ('DH001', 'DH002');
+UPDATE DON_HANG SET TrangThai = N'Hoàn thành', TrangThaiTT = N'Đã thanh toán' WHERE MaDon IN ('DH001', 'DH002');
 GO
 

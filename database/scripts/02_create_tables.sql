@@ -83,7 +83,7 @@ CREATE TABLE DON_HANG (
     CONSTRAINT FK_DON_HANG_NGUOI_DUNG FOREIGN KEY (MaTK) REFERENCES NGUOI_DUNG(MaTK),
     CONSTRAINT FK_DON_HANG_KHUYEN_MAI FOREIGN KEY (MaKM) REFERENCES KHUYEN_MAI(MaKM),
     CONSTRAINT CK_DON_HANG_PhanTramGiam CHECK (PhanTramGiam >= 0 AND PhanTramGiam <= 100),
-    CONSTRAINT CK_DON_HANG_TrangThai CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt', N'Đã hủy')),
+    CONSTRAINT CK_DON_HANG_TrangThai CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt', N'Đang giao', N'Hoàn thành', N'Đã hủy')),
     CONSTRAINT CK_DON_HANG_PhuongThucTT CHECK (PhuongThucTT IN (N'Thanh toán khi nhận hàng', N'Chuyển khoản')),
     CONSTRAINT CK_DON_HANG_TrangThaiTT CHECK (TrangThaiTT IN (N'Chưa thanh toán', N'Đã thanh toán', N'Chờ hoàn tiền', N'Đã hoàn tiền'))
 );
