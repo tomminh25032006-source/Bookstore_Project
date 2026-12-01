@@ -94,6 +94,7 @@ CREATE TABLE DON_HANG (
     SdtNguoiNhan  VARCHAR(15)   NULL,
     DiaChiGiao    NVARCHAR(500) NULL,
     GhiChu        NVARCHAR(255) NULL,
+    LyDoHuy       NVARCHAR(255) NULL,
     PhuongThucTT  NVARCHAR(30)  NOT NULL CONSTRAINT DF_DON_HANG_PhuongThucTT DEFAULT N'Thanh toán khi nhận hàng',
     TrangThaiTT   NVARCHAR(20)  NOT NULL CONSTRAINT DF_DON_HANG_TrangThaiTT DEFAULT N'Chưa thanh toán',
     CONSTRAINT PK_DON_HANG PRIMARY KEY (MaDon),
@@ -296,7 +297,7 @@ GO
 -- Duyệt DH001, DH002, DH004 -> trigger trừ kho
 UPDATE DON_HANG SET TrangThai = N'Đã duyệt' WHERE MaDon IN ('DH001', 'DH002', 'DH004');
 -- Hủy DH004 (đã duyệt) -> trigger hoàn kho
-UPDATE DON_HANG SET TrangThai = N'Đã hủy' WHERE MaDon = 'DH004';
+UPDATE DON_HANG SET TrangThai = N'Đã hủy', LyDoHuy = N'Khách yêu cầu hủy' WHERE MaDon = 'DH004';
 -- DH003 giữ "Chờ duyệt" để demo lỗi "Không đủ hàng"
 -- DH005 (chuyển khoản, chưa nhận tiền) để demo "Xác nhận đã nhận tiền" rồi mới duyệt
 GO
