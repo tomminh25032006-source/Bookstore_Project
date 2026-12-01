@@ -112,7 +112,7 @@
 - Hook `chan-lenh.mjs` chặn `git checkout <file>` khi mình định khôi phục `application.yml`; không lách, thay bằng sửa tay dòng trống còn thiếu.
 - Trên thẻ Kanban, đơn chuyển khoản **đã hủy** mà chưa xác nhận tiền không hiện nút "Xác nhận đã nhận tiền" (để cột Đã hủy không đầy nút); việc đối chiếu này làm ở trang chi tiết đơn / chế độ Danh sách như trước.
 - Ô xổ xuống "Chờ hoàn tiền" dùng lại `StaffOrderActions layout="card"` nên hộp thoại xác nhận giống hệt chỗ khác.
-- Sửa sau góp ý (ảnh chụp): bỏ cuộn ngang (5 cột chia đều; ≤1100px 3 cột, ≤700px 1 cột); cột **cao bằng nhau, giới hạn theo khung màn hình** (`max(420px, 100vh − 300px)`), đơn nhiều thì cuộn trong cột, trang không kéo dài; thẻ gọn hơn (khách · số cuốn một dòng, thanh toán nằm ngang, tự xuống dòng, số tiền không bị tách chữ "đ"). Đổi so với mục C5 (cuộn ngang, cột 260px, cuộn trong cột).
+- Sửa sau góp ý (ảnh chụp): bỏ cuộn ngang (5 cột chia đều; ≤1100px 3 cột, ≤700px 1 cột); cột **cao bằng nhau, giới hạn theo khung màn hình** (`max(420px, 100vh − 300px)`), đơn nhiều thì cuộn trong cột, trang không kéo dài; thẻ gọn hơn (khách · số cuốn một dòng, thanh toán nằm ngang, tự xuống dòng, số tiền không bị tách chữ "đ"); nút "⋯" (Hủy đơn, Giao thất bại) chuyển lên **góc trên bên phải thẻ**, nút chính chiếm trọn chiều ngang. Đổi so với mục C5 (cuộn ngang, cột 260px, cuộn trong cột).
 
 **Chưa làm / cần người kiểm xem trên trình duyệt** (http://localhost:5173, đăng nhập `nv01`)
 - Các tiêu chí còn để trống ở trên: Kanban đủ 5 cột và nhớ chế độ sau F5, đi một đơn COD qua các cột bằng nút trên thẻ, menu "⋯", ô "Chờ hoàn tiền", lọc ở chế độ Danh sách. Mới kiểm bằng typecheck/build và API.
