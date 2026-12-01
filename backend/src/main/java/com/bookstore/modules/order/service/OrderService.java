@@ -135,7 +135,7 @@ public class OrderService {
      * Đơn đã xác nhận thanh toán chuyển sang "Chờ hoàn tiền". Từ "Đã duyệt" trở đi phải liên hệ nhà sách.
      */
     @Transactional
-    public OrderDetailDto cancelMine(String maTK, String maDon) {
+    public OrderDetailDto cancelMine(String maTK, String maDon, String lyDo) {
         Order order = loadOwned(maTK, maDon);
         if (order.getTrangThai() != OrderStatus.PENDING) {
             throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
@@ -143,9 +143,10 @@ public class OrderService {
         }
         PaymentStatus currentPayment = order.getTrangThaiTT();
         PaymentStatus nextPayment = refundIfPaid(currentPayment);
-        changeStatusAndPayment(maDon, OrderStatus.PENDING, currentPayment, OrderStatus.CANCELLED, nextPayment);
+        String reason = lyDo.trim();
+        cancelOrder(maDon, OrderStatus.PENDING, currentPayment, nextPayment, reason);
         auditLogService.log(AuditAction.ORDER_CANCEL_BY_CUSTOMER, ENTITY, maDon,
-                "Người mua tự hủy đơn" + refundNote(nextPayment));
+                "Người mua tự hủy đơn: " + reason + refundNote(nextPayment));
         return toDetail(loadDetails(maDon));
     }
 
@@ -197,7 +198,7 @@ public class OrderService {
      * Đơn đã thanh toán: chuyển sang "Chờ hoàn tiền" để nhân viên xử lý và xác nhận hoàn tiền.
      */
     @Transactional
-    public OrderDetailDto cancel(String maDon) {
+    public OrderDetailDto cancel(String maDon, String lyDo) {
         Order order = loadDetails(maDon);
         OrderStatus current = order.getTrangThai();
         switch (current) {
@@ -213,10 +214,11 @@ public class OrderService {
         }
         PaymentStatus currentPayment = order.getTrangThaiTT();
         PaymentStatus nextPayment = refundIfPaid(currentPayment);
-        changeStatusAndPayment(maDon, current, currentPayment, OrderStatus.CANCELLED, nextPayment);
+        String reason = lyDo.trim();
+        cancelOrder(maDon, current, currentPayment, nextPayment, reason);
         auditLogService.log(AuditAction.ORDER_CANCEL, ENTITY, maDon,
                 (current == OrderStatus.APPROVED ? "Hủy đơn đã duyệt, hoàn kho" : "Hủy đơn chờ duyệt")
-                        + refundNote(nextPayment));
+                        + ": " + reason + refundNote(nextPayment));
         return toDetail(loadDetails(maDon));
     }
 
@@ -246,9 +248,10 @@ public class OrderService {
         }
         PaymentStatus currentPayment = order.getTrangThaiTT();
         PaymentStatus nextPayment = refundIfPaid(currentPayment);
-        changeStatusAndPayment(maDon, OrderStatus.SHIPPING, currentPayment, OrderStatus.CANCELLED, nextPayment);
+        String reason = lyDo.trim();
+        cancelOrder(maDon, OrderStatus.SHIPPING, currentPayment, nextPayment, reason);
         auditLogService.log(AuditAction.ORDER_DELIVERY_FAILED, ENTITY, maDon,
-                "Giao thất bại: " + lyDo.trim() + ", hoàn kho" + refundNote(nextPayment));
+                "Giao thất bại: " + reason + ", hoàn kho" + refundNote(nextPayment));
         return toDetail(loadDetails(maDon));
     }
 
@@ -344,9 +347,9 @@ public class OrderService {
         }
     }
 
-    private void changeStatusAndPayment(String maDon, OrderStatus fromStatus, PaymentStatus fromPayment,
-                                        OrderStatus toStatus, PaymentStatus toPayment) {
-        if (orderRepository.updateStatusAndPayment(maDon, fromStatus, fromPayment, toStatus, toPayment) == 0) {
+    private void cancelOrder(String maDon, OrderStatus fromStatus, PaymentStatus fromPayment,
+                             PaymentStatus toPayment, String lyDo) {
+        if (orderRepository.cancelOrder(maDon, fromStatus, fromPayment, OrderStatus.CANCELLED, toPayment, lyDo) == 0) {
             throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
                     "Đơn hàng vừa được xử lý bởi người khác, vui lòng tải lại trang");
         }

@@ -57,6 +57,8 @@ class OrderServiceTest {
 
     private OrderService orderService;
 
+    private static final String REASON = "Khách yêu cầu hủy";
+
     @BeforeEach
     void setUp() {
         orderService = new OrderService(orderRepository, bookRepository, userRepository, invoiceRepository,
@@ -94,10 +96,10 @@ class OrderServiceTest {
         cancelled.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
         cancelled.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
         when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(paid), Optional.of(cancelled));
-        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.PENDING, PaymentStatus.PAID,
-                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND)).thenReturn(1);
+        when(orderRepository.cancelOrder("DH001", OrderStatus.PENDING, PaymentStatus.PAID,
+                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND, REASON)).thenReturn(1);
 
-        var result = orderService.cancelMine("TK003", "DH001");
+        var result = orderService.cancelMine("TK003", "DH001", REASON);
 
         assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
@@ -108,10 +110,10 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.PENDING)),
                         Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
-        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.PENDING, PaymentStatus.UNPAID,
-                OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
+        when(orderRepository.cancelOrder("DH001", OrderStatus.PENDING, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID, REASON)).thenReturn(1);
 
-        var result = orderService.cancelMine("TK003", "DH001");
+        var result = orderService.cancelMine("TK003", "DH001", REASON);
 
         assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.UNPAID);
@@ -185,10 +187,10 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)),
                         Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
-        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.APPROVED, PaymentStatus.UNPAID,
-                OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
+        when(orderRepository.cancelOrder("DH001", OrderStatus.APPROVED, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID, REASON)).thenReturn(1);
 
-        var result = orderService.cancel("DH001");
+        var result = orderService.cancel("DH001", REASON);
 
         assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
     }
@@ -202,10 +204,10 @@ class OrderServiceTest {
         cancelled.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
         cancelled.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
         when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(paid), Optional.of(cancelled));
-        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.PENDING, PaymentStatus.PAID,
-                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND)).thenReturn(1);
+        when(orderRepository.cancelOrder("DH001", OrderStatus.PENDING, PaymentStatus.PAID,
+                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND, REASON)).thenReturn(1);
 
-        var result = orderService.cancel("DH001");
+        var result = orderService.cancel("DH001", REASON);
 
         assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
@@ -246,10 +248,10 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.SHIPPING)));
 
-        assertThatThrownBy(() -> orderService.cancel("DH001"))
+        assertThatThrownBy(() -> orderService.cancel("DH001", REASON))
                 .isInstanceOfSatisfying(BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
-        verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
+        verify(orderRepository, never()).cancelOrder(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -257,10 +259,10 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.COMPLETED)));
 
-        assertThatThrownBy(() -> orderService.cancel("DH001"))
+        assertThatThrownBy(() -> orderService.cancel("DH001", REASON))
                 .isInstanceOfSatisfying(BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
-        verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
+        verify(orderRepository, never()).cancelOrder(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -291,10 +293,10 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.SHIPPING)),
                         Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
-        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.SHIPPING, PaymentStatus.UNPAID,
-                OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
+        when(orderRepository.cancelOrder("DH001", OrderStatus.SHIPPING, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID, REASON)).thenReturn(1);
 
-        var result = orderService.deliveryFailed("DH001", "Khách từ chối nhận");
+        var result = orderService.deliveryFailed("DH001", REASON);
 
         assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.UNPAID);
@@ -310,10 +312,10 @@ class OrderServiceTest {
         cancelled.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(shipping), Optional.of(cancelled));
-        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.SHIPPING, PaymentStatus.PAID,
-                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND)).thenReturn(1);
+        when(orderRepository.cancelOrder("DH001", OrderStatus.SHIPPING, PaymentStatus.PAID,
+                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND, REASON)).thenReturn(1);
 
-        var result = orderService.deliveryFailed("DH001", "Không liên lạc được");
+        var result = orderService.deliveryFailed("DH001", REASON);
 
         assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
     }
@@ -323,10 +325,10 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)));
 
-        assertThatThrownBy(() -> orderService.deliveryFailed("DH001", "Khách từ chối nhận"))
+        assertThatThrownBy(() -> orderService.deliveryFailed("DH001", REASON))
                 .isInstanceOfSatisfying(BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
-        verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
+        verify(orderRepository, never()).cancelOrder(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -352,7 +354,7 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)));
 
-        assertThatThrownBy(() -> orderService.cancelMine("TK003", "DH001"))
+        assertThatThrownBy(() -> orderService.cancelMine("TK003", "DH001", REASON))
                 .isInstanceOfSatisfying(BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
     }
