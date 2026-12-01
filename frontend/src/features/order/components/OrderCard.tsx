@@ -25,6 +25,9 @@ export function OrderCard({ order }: { order: OrderSummary }) {
         <PaymentBadge method={order.phuongThucTT} status={order.trangThaiTT} />
       </div>
       {unpaidTransfer && <span className="order-card__note">Chưa nhận tiền chuyển khoản</span>}
+      {order.trangThai === 'CANCELLED' && order.lyDoHuy && (
+        <span className="muted small">Lý do hủy: {order.lyDoHuy}</span>
+      )}
       {order.maHoaDon && (
         <Link to={`/staff/invoices/${order.maHoaDon}`} className="small">
           Hóa đơn {order.maHoaDon}

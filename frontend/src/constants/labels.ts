@@ -43,6 +43,20 @@ export const ORDER_STATUS_MESSAGE: Record<OrderStatus, string> = {
 /** Lý do giao thất bại có sẵn để nhân viên chọn nhanh. */
 export const DELIVERY_FAILED_REASONS = ['Khách từ chối nhận hàng', 'Không liên lạc được với khách'] as const;
 
+/** Lý do có sẵn khi nhân viên hủy đơn (Chờ duyệt / Đã duyệt). */
+export const STAFF_CANCEL_REASONS = [
+  'Hết hàng / không đủ hàng',
+  'Không liên lạc được với khách',
+  'Khách yêu cầu hủy',
+] as const;
+
+/** Lý do có sẵn khi người mua tự hủy đơn chờ duyệt. */
+export const CUSTOMER_CANCEL_REASONS = [
+  'Muốn thay đổi địa chỉ / sản phẩm',
+  'Đặt nhầm, đặt trùng',
+  'Không còn nhu cầu',
+] as const;
+
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   LOGIN_SUCCESS: 'Đăng nhập',
   LOGIN_FAILED: 'Đăng nhập thất bại',

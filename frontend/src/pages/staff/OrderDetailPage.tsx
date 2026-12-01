@@ -33,6 +33,14 @@ export default function OrderDetailPage() {
               </div>
               <StaffOrderActions order={order} showDetailLink={false} />
             </section>
+            {order.trangThai === 'CANCELLED' && order.lyDoHuy && (
+              <div className="alert alert--error">
+                <Icon name="alert" size={18} />
+                <span>
+                  Đơn đã hủy. Lý do: <strong>{order.lyDoHuy}</strong>
+                </span>
+              </div>
+            )}
             {waitingTransfer && (
               <div className="alert alert--warning">
                 <Icon name="wallet" size={18} />
