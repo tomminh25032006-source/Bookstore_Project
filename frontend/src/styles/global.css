@@ -1577,6 +1577,7 @@ img {
   font-size: 1.6rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .stat-card--accent .stat-card__value {

@@ -528,7 +528,7 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 ### UC-11 Thống kê – báo cáo
 | Báo cáo | Tham số | Nguồn | Hiển thị |
 |---|---|---|---|
-| Tổng quan | from, to | HOA_DON, DON_HANG | Thẻ KPI: doanh thu, số hóa đơn, số đơn chờ duyệt / đã duyệt / đang giao / hoàn thành / đã hủy |
+| Tổng quan | from, to | HOA_DON, DON_HANG | Thẻ KPI: doanh thu, tổng số đơn (mọi trạng thái), số đơn hoàn thành, số đơn đã hủy |
 | Doanh thu | from, to, groupBy = DAY \| MONTH | HOA_DON | Biểu đồ cột |
 | Top bán chạy | from, to, limit = 5 | CTDH ⨝ HOA_DON (theo NgayLap) ⨝ SACH | Bảng có thanh tỉ lệ |
 | Sắp hết hàng | threshold = 5 | SACH | Bảng cảnh báo |
