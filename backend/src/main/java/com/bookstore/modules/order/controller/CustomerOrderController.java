@@ -5,6 +5,7 @@ import com.bookstore.common.response.ApiResponse;
 import com.bookstore.common.response.PageResponse;
 import com.bookstore.modules.invoice.dto.InvoiceDtos.InvoiceDetailDto;
 import com.bookstore.modules.invoice.service.InvoiceService;
+import com.bookstore.modules.order.dto.OrderDtos.CancelReasonRequest;
 import com.bookstore.modules.order.dto.OrderDtos.CreateOrderRequest;
 import com.bookstore.modules.order.dto.OrderDtos.OrderDetailDto;
 import com.bookstore.modules.order.dto.OrderDtos.OrderSummaryDto;
@@ -63,7 +64,8 @@ public class CustomerOrderController {
     }
 
     @PatchMapping("/my/{maDon}/cancel")
-    public ApiResponse<OrderDetailDto> cancelMine(@CurrentUser UserPrincipal me, @PathVariable String maDon) {
-        return ApiResponse.ok(orderService.cancelMine(me.getMaTK(), maDon), "Đã hủy đơn hàng");
+    public ApiResponse<OrderDetailDto> cancelMine(@CurrentUser UserPrincipal me, @PathVariable String maDon,
+                                                  @Valid @RequestBody CancelReasonRequest request) {
+        return ApiResponse.ok(orderService.cancelMine(me.getMaTK(), maDon, request.lyDo()), "Đã hủy đơn hàng");
     }
 }

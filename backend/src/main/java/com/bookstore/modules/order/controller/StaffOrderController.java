@@ -5,7 +5,7 @@ import com.bookstore.common.enums.PaymentMethod;
 import com.bookstore.common.enums.PaymentStatus;
 import com.bookstore.common.response.ApiResponse;
 import com.bookstore.common.response.PageResponse;
-import com.bookstore.modules.order.dto.OrderDtos.DeliveryFailedRequest;
+import com.bookstore.modules.order.dto.OrderDtos.CancelReasonRequest;
 import com.bookstore.modules.order.dto.OrderDtos.OrderDetailDto;
 import com.bookstore.modules.order.dto.OrderDtos.OrderFilter;
 import com.bookstore.modules.order.dto.OrderDtos.OrderSummaryDto;
@@ -59,8 +59,9 @@ public class StaffOrderController {
     }
 
     @PatchMapping("/{maDon}/cancel")
-    public ApiResponse<OrderDetailDto> cancel(@PathVariable String maDon) {
-        return ApiResponse.ok(orderService.cancel(maDon), "Đơn hàng đã bị hủy");
+    public ApiResponse<OrderDetailDto> cancel(@PathVariable String maDon,
+                                              @Valid @RequestBody CancelReasonRequest request) {
+        return ApiResponse.ok(orderService.cancel(maDon, request.lyDo()), "Đơn hàng đã bị hủy");
     }
 
     @PatchMapping("/{maDon}/ship")
@@ -70,7 +71,7 @@ public class StaffOrderController {
 
     @PatchMapping("/{maDon}/delivery-failed")
     public ApiResponse<OrderDetailDto> deliveryFailed(@PathVariable String maDon,
-                                                      @Valid @RequestBody DeliveryFailedRequest request) {
+                                                      @Valid @RequestBody CancelReasonRequest request) {
         return ApiResponse.ok(orderService.deliveryFailed(maDon, request.lyDo()),
                 "Đã ghi nhận giao thất bại, sách đã được hoàn về kho");
     }

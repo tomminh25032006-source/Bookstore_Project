@@ -45,7 +45,8 @@ public final class OrderMapper {
                 delivery,
                 order.getGhiChu(),
                 order.getPhuongThucTT(),
-                order.getTrangThaiTT());
+                order.getTrangThaiTT(),
+                order.getLyDoHuy());
     }
 
     public static OrderSummaryDto toSummary(Order order, PriceSummary price, String maHoaDon) {
@@ -60,6 +61,7 @@ public final class OrderMapper {
                 price.tongTien(),
                 maHoaDon,
                 order.getPhuongThucTT(),
-                order.getTrangThaiTT());
+                order.getTrangThaiTT(),
+                order.getLyDoHuy());
     }
 }

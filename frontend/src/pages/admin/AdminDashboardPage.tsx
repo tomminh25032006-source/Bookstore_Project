@@ -27,18 +27,6 @@ export default function AdminDashboardPage() {
                   <span className="stat-card__value">{data.theoVaiTro[r] ?? 0}</span>
                 </div>
               ))}
-              <div className="card stat-card">
-                <span className="stat-card__label">Tài khoản bị khóa</span>
-                <span className="stat-card__value">{data.taiKhoanBiKhoa}</span>
-              </div>
-              <div className="card stat-card">
-                <span className="stat-card__label">Hoạt động hôm nay</span>
-                <span className="stat-card__value">{data.hoatDongHomNay}</span>
-              </div>
-              <div className={`card stat-card ${data.dangNhapThatBaiHomNay > 0 ? 'stat-card--accent' : ''}`}>
-                <span className="stat-card__label">Đăng nhập thất bại hôm nay</span>
-                <span className="stat-card__value">{data.dangNhapThatBaiHomNay}</span>
-              </div>
             </div>
 
             {data.dangNhapThatBaiHomNay >= 5 && (

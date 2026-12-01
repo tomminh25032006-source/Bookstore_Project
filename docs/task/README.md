@@ -9,6 +9,7 @@ Tổng hợp những gì cần bổ sung sau PR #1 (`feat/online-business-flow`)
 | [TASK_03](TASK_03_chinh_giao_dien_nhan_vien.md) | Chỉnh giao diện nhân viên: "Danh sách hóa đơn", trang đơn hàng mặc định "Tất cả" + chấm đỏ đếm đơn chờ duyệt | Chờ kiểm |
 | [TASK_04](TASK_04_kanban_don_hang.md) | Gỡ Dev tool; trang Đơn hàng dạng Kanban + Danh sách; nút thông báo "Chờ hoàn tiền" | Chờ kiểm |
 | [TASK_05](TASK_05_the_so_lieu_tong_quan.md) | Thẻ số liệu Tổng quan / Thống kê còn 4: doanh thu, tổng số đơn, hoàn thành, đã hủy | Chờ kiểm |
+| [TASK_06](TASK_06_ly_do_huy_va_gop_tong_quan.md) | Lý do hủy bắt buộc (cột `LyDoHuy`), gộp Thống kê vào Tổng quan, Tổng quan Admin 4 thẻ, sửa khung xanh trang lập hóa đơn | Chờ kiểm |
 
 Làm trên nhánh mới `feat/giao-hang`, mỗi task tách commit theo lớp: db → backend → frontend → docs (giống PR #1).
 
@@ -39,6 +40,10 @@ Làm trên nhánh mới `feat/giao-hang`, mỗi task tách commit theo lớp: db
 | QĐ-14 | Trang Đơn hàng 2 chế độ: **Bảng (Kanban)** mặc định, **Danh sách** để tra cứu | Xem cả luồng một lượt, không nhảy tab |
 | QĐ-15 | Kanban dùng **nút**, không kéo thả | Tránh kéo nhầm / bỏ bước |
 | QĐ-16 | Cột Hoàn thành / Đã hủy hiện **20 đơn mới nhất** + "Xem tất cả" | Lọc ngày của API tính theo ngày đặt, "7 ngày gần nhất" dễ hiểu nhầm |
+| QĐ-17 | **Mọi lần hủy đơn bắt buộc có lý do** (NV hủy, khách tự hủy, giao thất bại) | Khách và nhân viên đều biết vì sao đơn bị hủy |
+| QĐ-18 | Lý do lưu ở cột `DON_HANG.LyDoHuy` (và nhật ký) | Nhật ký chỉ Admin xem, khách cần thấy lý do |
+| QĐ-19 | Gộp **Thống kê** vào **Tổng quan** nhân viên, bỏ trang `/staff/reports` | Hai trang trùng số liệu |
+| QĐ-20 | Tổng quan Admin còn 4 thẻ số tài khoản, giữ cảnh báo ≥ 5 lần đăng nhập thất bại | Gọn, cảnh báo chỉ hiện khi cần |
 
 ## 3. Luồng sau khi bổ sung
 

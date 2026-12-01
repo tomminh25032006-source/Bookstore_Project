@@ -133,7 +133,7 @@
 | GET | `/orders/my` | `?trangThai=&page=` | Chỉ đơn của chính mình |
 | GET | `/orders/my/{maDon}` | – | 404 nếu không phải của mình |
 | GET | `/orders/my/{maDon}/invoice` | – | Xem/in hóa đơn của đơn mình (404 nếu chưa có hoặc không phải của mình) |
-| PATCH | `/orders/my/{maDon}/cancel` | – | Tự hủy mọi đơn PENDING; đã PAID thì chuyển PENDING_REFUND |
+| PATCH | `/orders/my/{maDon}/cancel` | `{lyDo}` bắt buộc | Tự hủy mọi đơn PENDING; đã PAID thì chuyển PENDING_REFUND |
 
 ```jsonc
 // CreateOrderRequest – gửi maDC (địa chỉ trong sổ) HOẶC giaoHang (địa chỉ mới)
@@ -156,7 +156,7 @@
 | PATCH | `/staff/orders/{maDon}/confirm-payment` | – (chỉ đơn chuyển khoản, chưa thanh toán; đơn đã hủy → `PENDING_REFUND`) |
 | PATCH | `/staff/orders/{maDon}/confirm-refund` | – (chỉ đơn đã hủy ở trạng thái `PENDING_REFUND`) |
 | PATCH | `/staff/orders/{maDon}/approve` | – (đơn chuyển khoản phải đã thanh toán) |
-| PATCH | `/staff/orders/{maDon}/cancel` | – (chỉ PENDING / APPROVED) |
+| PATCH | `/staff/orders/{maDon}/cancel` | `{lyDo}` bắt buộc, tối đa 200 ký tự (chỉ PENDING / APPROVED) |
 | PATCH | `/staff/orders/{maDon}/ship` | – (APPROVED → SHIPPING, bàn giao vận chuyển) |
 | PATCH | `/staff/orders/{maDon}/delivery-failed` | `{lyDo}` bắt buộc, tối đa 200 ký tự (SHIPPING → CANCELLED, hoàn kho; PAID → PENDING_REFUND) |
 
@@ -174,9 +174,10 @@
   "giaoHang": { "tenNguoiNhan": "Nguyễn Văn An", "soDienThoai": "0912345678",
                 "diaChi": "12 Nguyễn Văn Bảo, Phường Hạnh Thông, TP. Hồ Chí Minh" },
   "ghiChu": "Giao giờ hành chính",
-  "phuongThucTT": "COD", "trangThaiTT": "PAID"
+  "phuongThucTT": "COD", "trangThaiTT": "PAID",
+  "lyDoHuy": null           // lý do hủy, chỉ có khi trangThai = CANCELLED
 }
-// OrderSummaryDto: maDon, maTK, tenDangNhap, ngayDat, trangThai, soDauSach, tongSoLuong, tongTien, maHoaDon, phuongThucTT, trangThaiTT
+// OrderSummaryDto: maDon, maTK, tenDangNhap, ngayDat, trangThai, soDauSach, tongSoLuong, tongTien, maHoaDon, phuongThucTT, trangThaiTT, lyDoHuy
 ```
 
 ## 8. Hóa đơn – `/api/staff/invoices` (STAFF)

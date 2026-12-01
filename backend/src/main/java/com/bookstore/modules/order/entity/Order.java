@@ -74,6 +74,10 @@ public class Order extends AssignedIdEntity {
     @Column(name = "GhiChu", length = 255)
     private String ghiChu;
 
+    /** Lý do hủy (nhân viên hủy, khách tự hủy, giao thất bại) – bắt buộc khi hủy. */
+    @Column(name = "LyDoHuy", length = 255)
+    private String lyDoHuy;
+
     // ----- Thanh toán -----
     @Convert(converter = PaymentMethodConverter.class)
     @Column(name = "PhuongThucTT", nullable = false)

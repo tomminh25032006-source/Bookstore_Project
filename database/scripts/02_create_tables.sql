@@ -77,6 +77,7 @@ CREATE TABLE DON_HANG (
     SdtNguoiNhan  VARCHAR(15)   NULL,
     DiaChiGiao    NVARCHAR(500) NULL,
     GhiChu        NVARCHAR(255) NULL,
+    LyDoHuy       NVARCHAR(255) NULL,
     PhuongThucTT  NVARCHAR(30)  NOT NULL CONSTRAINT DF_DON_HANG_PhuongThucTT DEFAULT N'Thanh toán khi nhận hàng',
     TrangThaiTT   NVARCHAR(20)  NOT NULL CONSTRAINT DF_DON_HANG_TrangThaiTT DEFAULT N'Chưa thanh toán',
     CONSTRAINT PK_DON_HANG PRIMARY KEY (MaDon),

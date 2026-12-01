@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage } from '@/api/axiosClient';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { DELIVERY_FAILED_REASONS } from '@/constants/labels';
+import { DELIVERY_FAILED_REASONS, STAFF_CANCEL_REASONS } from '@/constants/labels';
 import { toast } from '@/stores/toastStore';
 import type { OrderSummary } from '@/types';
 import { formatCurrency } from '@/utils/format';
@@ -14,6 +14,7 @@ import {
   useDeliveryFailed,
   useShipOrder,
 } from '../hooks/useOrders';
+import { ReasonPicker, reasonValue } from './ReasonPicker';
 
 type ActionOrder = Pick<OrderSummary, 'maDon' | 'trangThai' | 'phuongThucTT' | 'trangThaiTT' | 'tongTien'> & {
   maHoaDon?: string | null;
@@ -27,8 +28,6 @@ interface StaffOrderActionsProps {
 }
 
 type PendingAction = 'approve' | 'cancel' | 'confirmPayment' | 'confirmRefund' | 'ship' | 'deliveryFailed' | null;
-
-const OTHER_REASON = '__other__';
 
 /**
  * Nút thao tác theo bảng chuyển trạng thái (docs/02 §6):
@@ -56,7 +55,7 @@ export function StaffOrderActions({ order, showDetailLink = true, layout = 'inli
   const canApprove = trangThai === 'PENDING' && !waitingTransfer;
   const canCancel = trangThai === 'PENDING' || trangThai === 'APPROVED';
   const needsRefund = isCancelled && trangThaiTT === 'PENDING_REFUND';
-  const lyDo = reason === OTHER_REASON ? otherReason.trim() : reason;
+  const lyDo = reasonValue(reason, otherReason);
   const busy =
     approve.isPending ||
     cancel.isPending ||
@@ -65,15 +64,18 @@ export function StaffOrderActions({ order, showDetailLink = true, layout = 'inli
     ship.isPending ||
     deliveryFailed.isPending;
 
-  const openDeliveryFailed = () => {
-    setReason(DELIVERY_FAILED_REASONS[0]);
+  /** Hủy và giao thất bại bắt buộc có lý do (QĐ-17): mở hộp thoại với lý do đầu tiên được chọn sẵn. */
+  const openWithReason = (action: 'cancel' | 'deliveryFailed') => {
+    setReason(action === 'cancel' ? STAFF_CANCEL_REASONS[0] : DELIVERY_FAILED_REASONS[0]);
     setOtherReason('');
-    setPending('deliveryFailed');
+    setPending(action);
   };
+  const openDeliveryFailed = () => openWithReason('deliveryFailed');
+  const openCancel = () => openWithReason('cancel');
 
   const run = async () => {
-    if (pending === 'deliveryFailed' && !lyDo) {
-      toast.error('Vui lòng nhập lý do giao thất bại');
+    if ((pending === 'deliveryFailed' || pending === 'cancel') && !lyDo) {
+      toast.error('Vui lòng nhập lý do');
       return;
     }
     try {
@@ -100,7 +102,7 @@ export function StaffOrderActions({ order, showDetailLink = true, layout = 'inli
             (trangThaiTT === 'PAID' ? ' Đơn đã chuyển sang trạng thái Chờ hoàn tiền.' : ''),
         );
       } else if (pending === 'cancel') {
-        await cancel.mutateAsync(maDon);
+        await cancel.mutateAsync({ maDon, lyDo });
         const refund = trangThaiTT === 'PAID' ? ' Đơn đã chuyển sang trạng thái Chờ hoàn tiền.' : '';
         toast.success(
           (trangThai === 'APPROVED' ? `Đã hủy đơn ${maDon}, sách đã được hoàn về kho.` : `Đã hủy đơn ${maDon}.`) +
@@ -145,45 +147,38 @@ export function StaffOrderActions({ order, showDetailLink = true, layout = 'inli
             Chỉ ghi nhận khi hàng đã về lại kho. Sách sẽ được hoàn kho và đơn chuyển sang Đã hủy
             {trangThaiTT === 'PAID' ? ', khách đã trả tiền nên đơn chuyển sang Chờ hoàn tiền' : ''}.
           </span>
-          <div className="field">
-            <label className="field__label" htmlFor={`fail-${maDon}`}>
-              Lý do
-            </label>
-            <select
-              id={`fail-${maDon}`}
-              className="select"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            >
-              {DELIVERY_FAILED_REASONS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-              <option value={OTHER_REASON}>Lý do khác…</option>
-            </select>
-          </div>
-          {reason === OTHER_REASON && (
-            <input
-              className="input"
-              maxLength={200}
-              placeholder="Nhập lý do"
-              value={otherReason}
-              onChange={(e) => setOtherReason(e.target.value)}
-              aria-label="Lý do khác"
-            />
-          )}
+          <ReasonPicker
+            id={`fail-${maDon}`}
+            reasons={DELIVERY_FAILED_REASONS}
+            choice={reason}
+            other={otherReason}
+            onChoice={setReason}
+            onOther={setOtherReason}
+          />
         </div>
       ),
       confirm: 'Giao thất bại',
     },
     cancel: {
       title: `Hủy đơn ${maDon}?`,
-      message:
-        (trangThai === 'APPROVED'
-          ? 'Đơn đã duyệt: số lượng sách sẽ được hoàn lại vào kho.'
-          : 'Đơn chưa trừ kho nên tồn kho không thay đổi.') +
-        (trangThaiTT === 'PAID' ? ' Khách đã chuyển khoản – đơn sẽ chuyển sang trạng thái Chờ hoàn tiền.' : ''),
+      message: (
+        <div className="stack" style={{ gap: 12 }}>
+          <span>
+            {trangThai === 'APPROVED'
+              ? 'Đơn đã duyệt: số lượng sách sẽ được hoàn lại vào kho.'
+              : 'Đơn chưa trừ kho nên tồn kho không thay đổi.'}
+            {trangThaiTT === 'PAID' ? ' Khách đã chuyển khoản – đơn sẽ chuyển sang trạng thái Chờ hoàn tiền.' : ''}
+          </span>
+          <ReasonPicker
+            id={`cancel-${maDon}`}
+            reasons={STAFF_CANCEL_REASONS}
+            choice={reason}
+            other={otherReason}
+            onChoice={setReason}
+            onOther={setOtherReason}
+          />
+        </div>
+      ),
       confirm: 'Hủy đơn',
     },
   };
@@ -210,10 +205,10 @@ export function StaffOrderActions({ order, showDetailLink = true, layout = 'inli
       primary = waitingTransfer
         ? { label: 'Xác nhận đã nhận tiền', tone: 'btn--accent', onClick: () => setPending('confirmPayment') }
         : { label: 'Duyệt', tone: 'btn--success', onClick: () => setPending('approve') };
-      more.push({ label: 'Hủy đơn', onClick: () => setPending('cancel') });
+      more.push({ label: 'Hủy đơn', onClick: openCancel });
     } else if (trangThai === 'APPROVED') {
       primary = { label: 'Bàn giao vận chuyển', tone: 'btn--primary', onClick: () => setPending('ship') };
-      more.push({ label: 'Hủy đơn', onClick: () => setPending('cancel') });
+      more.push({ label: 'Hủy đơn', onClick: openCancel });
     } else if (trangThai === 'SHIPPING') {
       primary = { label: 'Giao thành công', tone: 'btn--success', to: `/staff/invoices/new?maDon=${maDon}` };
       more.push({ label: 'Giao thất bại', onClick: openDeliveryFailed });
@@ -282,7 +277,7 @@ export function StaffOrderActions({ order, showDetailLink = true, layout = 'inli
         </Link>
       )}
       {canCancel && (
-        <button type="button" className="btn btn--danger btn--sm" onClick={() => setPending('cancel')}>
+        <button type="button" className="btn btn--danger btn--sm" onClick={openCancel}>
           Hủy
         </button>
       )}

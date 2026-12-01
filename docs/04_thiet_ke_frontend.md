@@ -27,7 +27,7 @@ flowchart TB
     ST --> SIN["/staff/invoices/new?maDon="]
     ST --> SID["/staff/invoices/:maHoaDon (in)"]
     ST --> SP["/staff/promotions"]
-    ST --> SR["/staff/reports"]
+    ST --> SR["/staff/reports → chuyển về /staff/dashboard"]
     ST --> SPF["/staff/profile"]
 
     AD["/admin – DashboardLayout · RequireRole ADMIN"] --> ADD["/admin/dashboard"]
@@ -54,7 +54,7 @@ flowchart TB
 | Tài khoản | `/account` | Tab Thông tin cá nhân (`ProfileInfoForm`), Sổ địa chỉ (`AddressBook` + `AddressFormModal`), Đổi mật khẩu (`ChangePasswordCard`) | `/profile`, `/profile/addresses/*`, `/auth/change-password` |
 | Đăng nhập / Đăng ký | `/login`, `/register` | Trang chia đôi (ảnh bìa sách + form); đăng ký có họ tên | `/auth/*` |
 | Đăng nhập Admin | `/admin/login` | Giao diện riêng, nền tối | `/auth/login` (từ chối nếu không phải ADMIN) |
-| Dashboard NV | `/staff/dashboard` | KPI cards, đơn chờ duyệt cũ nhất, sách sắp hết | `/staff/reports/summary`, `/low-stock`, `/staff/orders?trangThai=PENDING` |
+| Tổng quan NV | `/staff/dashboard` | Gộp trang Thống kê cũ: chọn khoảng ngày (Tháng này / 30 ngày / Năm nay), 4 thẻ số liệu (doanh thu, tổng số đơn, hoàn thành, đã hủy), biểu đồ doanh thu ngày/tháng, top 5 sách bán chạy, sách sắp hết, đơn chờ duyệt | `/staff/reports/*`, `/staff/orders?trangThai=PENDING` |
 | Quản lý sách | `/staff/books` | Bảng + `BookFormModal` (có ô link ảnh bìa và xem trước) + `ConfirmDialog` | `/books` CRUD |
 | Quản lý đơn | `/staff/orders` | 2 chế độ, nhớ chế độ đã chọn: **Bảng (Kanban)** mặc định – 5 cột Chờ duyệt · Đã duyệt · Đang giao · Hoàn thành · Đã hủy, đầu cột có số đơn (Chờ duyệt: chấm đỏ), thẻ đơn có 1 nút cho bước tiếp + menu "⋯" (Hủy, Giao thất bại), cột Hoàn thành / Đã hủy hiện 20 đơn mới nhất + "Xem tất cả"; **Danh sách** – lọc trạng thái, thanh toán, ngày, từ khóa, phân trang. Đầu trang: nút thông báo **Chờ hoàn tiền** (chấm đỏ đếm, ô xổ xuống có nút "Xác nhận đã hoàn tiền") | `/staff/orders/*` |
 | Chi tiết đơn | `/staff/orders/:maDon` | Giao hàng & thanh toán, bảng chi tiết **kèm tồn kho**, cảnh báo thiếu hàng / chờ xác nhận tiền / đơn CK đã hủy cần đối chiếu tiền / đang giao / chờ hoàn tiền | `GET /staff/orders/{id}` |
@@ -62,9 +62,8 @@ flowchart TB
 | Danh sách hóa đơn | `/staff/invoices` | Mặc định mọi ngày; lọc khoảng ngày (nút "Bỏ lọc ngày"), ô tìm kiếm, bảng. Không có nút lập hóa đơn – hóa đơn lập qua "Giao thành công" | `GET /staff/invoices` |
 | Xem / in hóa đơn | `/staff/invoices/:maHoaDon` | `InvoicePrintView` (có người nhận, địa chỉ, PT thanh toán) + nút In | `GET /staff/invoices/{id}` |
 | Khuyến mãi | `/staff/promotions` | Bảng + form | `/staff/promotions` |
-| Báo cáo | `/staff/reports` | `RevenueChart` (ngày/tháng), `TopBooksTable`, sách sắp hết | `/staff/reports/*` |
 | Hồ sơ NV / Admin | `/staff/profile`, `/admin/profile` | `ProfileInfoForm` + `ChangePasswordCard` | `/profile`, `/auth/change-password` |
-| Tổng quan Admin | `/admin/dashboard` | Thẻ số liệu tài khoản, hoạt động hôm nay, đăng nhập thất bại; 10 hoạt động gần nhất | `GET /admin/overview` |
+| Tổng quan Admin | `/admin/dashboard` | 4 thẻ số tài khoản (tổng, Admin, Nhân viên, Người mua); cảnh báo khi ≥ 5 lần đăng nhập thất bại hôm nay; 10 hoạt động gần nhất | `GET /admin/overview` |
 | Quản lý tài khoản | `/admin/users` | Bảng (họ tên, liên hệ), lọc vai trò / trạng thái, tạo, sửa / phân quyền, đặt lại MK, khóa / mở khóa | `/admin/users/*` |
 | Nhật ký hệ thống | `/admin/logs` | Lọc từ khóa, hành động (theo nhóm), khoảng ngày; `AuditLogTable`; chỉ xem | `GET /admin/logs` |
 

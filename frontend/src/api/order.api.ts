@@ -13,7 +13,8 @@ export const orderApi = {
 
   getMyInvoice: (maDon: string) => request<import('@/types').InvoiceDetail>({ url: `/orders/my/${maDon}/invoice` }),
 
-  cancelMine: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/orders/my/${maDon}/cancel` }),
+  cancelMine: (maDon: string, lyDo: string) =>
+    request<OrderDetail>({ method: 'PATCH', url: `/orders/my/${maDon}/cancel`, data: { lyDo } }),
 
   // ----- Nhân viên bán hàng -----
   search: (filter: OrderFilter) =>
@@ -23,7 +24,8 @@ export const orderApi = {
 
   approve: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/approve` }),
 
-  cancel: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/cancel` }),
+  cancel: (maDon: string, lyDo: string) =>
+    request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/cancel`, data: { lyDo } }),
 
   ship: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/ship` }),
 

@@ -394,6 +394,7 @@ Nhà sách **tự giao hàng** bằng nhân viên giao hàng của mình (vận 
 | BR-24 | Số điện thoại dạng `0xxxxxxxxx` hoặc `+84xxxxxxxxx` | DTO + Zod |
 | BR-25 | Nhật ký chỉ thêm mới, không sửa / xóa; chỉ Admin được xem | `AuditLogService`, `/api/admin/logs` |
 | BR-28 | Bàn giao vận chuyển chỉ từ "Đã duyệt". Giao thất bại (khách từ chối nhận, không liên lạc được...) chỉ từ "Đang giao", ghi khi hàng đã về kho, bắt buộc có lý do (ghi nhật ký); trigger hoàn kho | `OrderService.ship/deliveryFailed` + trigger |
+| BR-29 | Mọi lần hủy đơn (nhân viên hủy, người mua tự hủy, giao thất bại) **bắt buộc có lý do** (tối đa 200 ký tự); lý do lưu vào `DON_HANG.LyDoHuy`, ghi vào nhật ký, hiện cho người mua và nhân viên | `OrderService.cancel/cancelMine/deliveryFailed` + DTO `CancelReasonRequest` |
 
 ## 8. Đặc tả use case & luồng xử lý chi tiết
 
@@ -496,6 +497,7 @@ sequenceDiagram
 - **Nhân viên:** kiểm tra trạng thái theo bảng §6; đơn "Đang giao" / "Hoàn thành" → 409 `ORDER_STATUS_CONFLICT`. Đơn đã nhận tiền vẫn hủy được, giao diện nhắc **hoàn tiền cho khách**, nhật ký ghi "chờ hoàn tiền".
 - **Giao thất bại:** đơn "Đang giao", khi hàng đã về kho, nhân viên chọn lý do → `PATCH /api/staff/orders/{maDon}/delivery-failed` (BR-28).
 - **Người mua tự hủy:** mọi đơn "Chờ duyệt" (BR-22).
+- Mọi trường hợp hủy đều phải chọn / nhập **lý do** (BR-29): body `{ "lyDo": "..." }`, thiếu lý do → 400.
 - `UPDATE ... SET TrangThai='Đã hủy' WHERE MaDon=? AND TrangThai=<trạng thái hiện tại>` → trigger tự hoàn kho nếu trước đó "Đã duyệt" hoặc "Đang giao".
 
 ### UC-09 Bàn giao vận chuyển, xác nhận giao thành công & in hóa đơn
@@ -525,7 +527,7 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 ### UC-10 Tra cứu hóa đơn
 `GET /api/staff/invoices?from=2026-10-01&to=2026-10-31&keyword=DH001&page=0` – lọc theo `NgayLap` (bao gồm cả ngày `to`), tìm theo mã hóa đơn / mã đơn / khách. Xem chi tiết → có nút "In lại".
 
-### UC-11 Thống kê – báo cáo
+### UC-11 Thống kê – báo cáo (hiển thị ở trang Tổng quan của nhân viên)
 | Báo cáo | Tham số | Nguồn | Hiển thị |
 |---|---|---|---|
 | Tổng quan | from, to | HOA_DON, DON_HANG | Thẻ KPI: doanh thu, tổng số đơn (mọi trạng thái), số đơn hoàn thành, số đơn đã hủy |
@@ -543,7 +545,7 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 - Xóa địa chỉ không ảnh hưởng đơn cũ vì đơn đã chép địa chỉ (QĐ-8).
 
 ### UC-14 Nhật ký hệ thống & Tổng quan (Admin)
-- `/admin/dashboard`: số tài khoản theo vai trò, số tài khoản bị khóa, số hoạt động hôm nay, số lần **đăng nhập thất bại** hôm nay (≥ 5 lần hiện cảnh báo), 10 hoạt động gần nhất (tự làm mới 30 giây).
+- `/admin/dashboard`: 4 thẻ số tài khoản (tổng, Admin, Nhân viên bán hàng, Người mua hàng); cảnh báo khi hôm nay có ≥ 5 lần **đăng nhập thất bại**; 10 hoạt động gần nhất (tự làm mới 30 giây).
 - `/admin/logs`: lọc theo từ khóa (tên đăng nhập, mã đơn, mã sách, nội dung), loại hành động (nhóm: đăng nhập, quản trị tài khoản, đơn hàng & thanh toán, danh mục), khoảng thời gian; phân trang 20 dòng.
 - Chỉ xem, không có nút sửa / xóa (BR-25).
 
@@ -554,7 +556,7 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 4. `nv01` đăng nhập → **Đơn hàng** → thử duyệt đơn chuyển khoản → báo "cần xác nhận tiền" → bấm **Xác nhận đã nhận tiền** → **Duyệt** → **Bàn giao vận chuyển** → **Giao thành công** → in (hóa đơn có địa chỉ giao và nhân viên lập).
 5. Duyệt đơn COD → **Bàn giao vận chuyển** → **Giao thành công** (**Xác nhận đã giao, thu COD & lập hóa đơn**) → in. Thử thêm một đơn → bàn giao → **Giao thất bại** (khách từ chối nhận) → tồn kho được hoàn. Đơn mẫu **DH005** (chuyển khoản, chưa nhận tiền) dùng để demo bước 4 nếu cần. Khách mở **Đơn hàng của tôi** xem/in lại hóa đơn.
 6. Duyệt **DH003** (đặt 10 Clean Code, tồn 5) → báo "Không đủ hàng".
-7. Tra cứu hóa đơn tháng 10/2026 → xem báo cáo doanh thu, top sách bán chạy.
+7. Tra cứu hóa đơn tháng 10/2026 → vào **Tổng quan** xem doanh thu, top sách bán chạy (chọn "Năm nay").
 8. `khach02` đặt 1 cuốn COD rồi tự hủy ở "Đơn hàng của tôi".
 9. Thử đăng nhập `khach03` (bị khóa) và đăng nhập `nv01` sai mật khẩu.
-10. `admin` đăng nhập ở `/admin/login` → **Tổng quan** thấy số lần đăng nhập thất bại → **Nhật ký hệ thống** lọc "Duyệt đơn" để biết nhân viên nào đã duyệt → **Tài khoản**: thêm `nv02` → đổi vai trò → khóa → mở khóa → xem lại nhật ký.
+10. `admin` đăng nhập ở `/admin/login` → **Tổng quan** (có cảnh báo nếu ≥ 5 lần đăng nhập thất bại) → **Nhật ký hệ thống** lọc "Duyệt đơn" để biết nhân viên nào đã duyệt → **Tài khoản**: thêm `nv02` → đổi vai trò → khóa → mở khóa → xem lại nhật ký.
