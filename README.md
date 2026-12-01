@@ -15,8 +15,8 @@
 ## Chức năng chính
 | Vai trò | Chức năng |
 |---|---|
-| **Người mua hàng** | Tra cứu, tìm kiếm, lọc theo giá / thể loại · Giỏ hàng · Đặt hàng giao tận nơi (chọn địa chỉ trong sổ hoặc nhập mới) · Thanh toán **khi nhận hàng (COD)** hoặc **chuyển khoản (QR)** · Mã khuyến mãi · Theo dõi & tự hủy đơn · Hồ sơ cá nhân, sổ địa chỉ, đổi mật khẩu |
-| **Nhân viên bán hàng** | Xác nhận đã nhận tiền chuyển khoản · Duyệt đơn (trừ kho) / hủy đơn (hoàn kho) · Lập & in hóa đơn · Tra cứu hóa đơn theo thời gian · Thống kê doanh thu, sách bán chạy, sắp hết hàng · Thêm / sửa / xóa sách (kèm ảnh bìa) · Mã khuyến mãi |
+| **Người mua hàng** | Tra cứu, tìm kiếm, lọc theo giá / thể loại · Giỏ hàng · Đặt hàng giao tận nơi (chọn địa chỉ trong sổ hoặc nhập mới) · Thanh toán **khi nhận hàng (COD)** hoặc **chuyển khoản (QR)** · Mã khuyến mãi (chụp cứng % giảm lúc đặt) · Theo dõi đơn, **xem/in hóa đơn**, theo dõi hoàn tiền & tự hủy đơn · Hồ sơ cá nhân, sổ địa chỉ, đổi mật khẩu |
+| **Nhân viên bán hàng** | Xác nhận đã nhận tiền chuyển khoản · Duyệt đơn (trừ kho) / hủy đơn (hoàn kho, chuyển **Chờ hoàn tiền** nếu đã chuyển khoản) · **Xác nhận hoàn tiền** · Lập & in hóa đơn (kèm người lập) · Tra cứu hóa đơn theo thời gian · Thống kê doanh thu, sách bán chạy (đồng bộ theo hóa đơn), sắp hết hàng · Thêm / sửa / xóa sách (kèm ảnh bìa) · Mã khuyến mãi |
 | **Admin** (giao diện riêng) | Tổng quan hệ thống · Thêm / sửa / phân quyền / đặt lại mật khẩu / khóa – mở khóa tài khoản · **Nhật ký hệ thống** (ai làm gì, lúc nào, đăng nhập thất bại) |
 
 ## Công nghệ
@@ -45,7 +45,7 @@ docker exec bookstore-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa
 ```
 (`-f 65001` để đọc đúng tiếng Việt UTF-8.) Lần sau chỉ cần `docker start bookstore-sqlserver`.
 
-> **Đã tạo CSDL bằng bản cũ?** Chạy thêm `database/scripts/08_upgrade_v2.sql` rồi `09_upgrade_v3.sql` để bổ sung ảnh bìa, hồ sơ (giới tính, ngày sinh, CCCD), sổ địa chỉ, giao hàng – thanh toán, nhật ký mà **không mất dữ liệu**.
+> **Đã tạo CSDL bằng bản cũ?** Chạy thêm `database/scripts/08_upgrade_v2.sql`, `09_upgrade_v3.sql` rồi `10_upgrade_v4.sql` để nâng cấp sang chuẩn bán online mà **không mất dữ liệu**.
 > Muốn tạo lại từ đầu: `DROP DATABASE SellingBookManagement` rồi chạy lại `bookstore_db.sql`.
 
 ### 2. Chạy backend (mặc định cổng 8080)
@@ -71,7 +71,7 @@ Mở http://localhost:5173 – các lệnh gọi `/api` được Vite chuyển s
 ### Chạy kiểm thử backend
 ```bash
 cd backend
-mvn test     # 33 test: nghiệp vụ đơn hàng, thanh toán, hóa đơn, tính tiền, sổ địa chỉ & hồ sơ + kiểm thử tích hợp API trên H2
+mvn test     # 38 test: nghiệp vụ đơn hàng, hoàn tiền, hóa đơn, chụp cứng % KM, sổ địa chỉ & hồ sơ + kiểm thử tích hợp API trên H2
 ```
 
 ### Đóng gói một file chạy duy nhất (khi nộp / demo)

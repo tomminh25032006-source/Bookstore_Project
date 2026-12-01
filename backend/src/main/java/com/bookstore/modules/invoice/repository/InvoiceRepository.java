@@ -18,9 +18,15 @@ public interface InvoiceRepository extends JpaRepository<Invoice, String>, JpaSp
 
     Optional<Invoice> findByOrderMaDon(String maDon);
 
+    @EntityGraph(attributePaths = {"nhanVien", "order"})
+    Optional<Invoice> findWithStaffByMaHoaDon(String maHoaDon);
+
+    @EntityGraph(attributePaths = {"nhanVien", "order"})
+    Optional<Invoice> findWithStaffByOrderMaDon(String maDon);
+
     List<Invoice> findByOrderMaDonIn(Collection<String> maDons);
 
     @Override
-    @EntityGraph(attributePaths = {"order", "order.user"})
+    @EntityGraph(attributePaths = {"order", "order.user", "nhanVien"})
     Page<Invoice> findAll(Specification<Invoice> spec, Pageable pageable);
 }

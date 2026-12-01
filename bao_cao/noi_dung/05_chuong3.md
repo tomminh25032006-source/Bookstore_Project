@@ -30,7 +30,8 @@ Bảng: Ánh xạ kho dữ liệu sang bảng trong CSDL {#bang-anh-xa}
 
 Ngoài ra:
 
-- `CHI_TIET_DON_HANG.DonGiaBan` lưu giá bìa lúc đặt, `DON_HANG.TenNguoiNhan, SdtNguoiNhan, DiaChiGiao` lưu địa chỉ lúc đặt, để sau này đổi giá sách hay sửa sổ địa chỉ thì đơn cũ không bị đổi theo.
+- `CHI_TIET_DON_HANG.DonGiaBan` lưu giá bìa lúc đặt, `DON_HANG.PhanTramGiam` lưu phần trăm giảm giá lúc đặt, `DON_HANG.TenNguoiNhan, SdtNguoiNhan, DiaChiGiao` lưu địa chỉ lúc đặt, để sau này đổi giá sách, sửa mã khuyến mãi hay sửa sổ địa chỉ thì đơn cũ không bị đổi theo.
+- `HOA_DON.MaNV` lưu mã nhân viên lập hóa đơn, bảo đảm dù nhân viên nghỉ việc bị khóa tài khoản thì hóa đơn cũ vẫn giữ nguyên người lập.
 - DON_HANG không lưu tổng tiền vì tính được từ chi tiết đơn và % giảm; HOA_DON thì lưu TongTien vì là số tiền đã thu.
 - Mã TK001, DH001, HD001, DC001 được sinh bằng SEQUENCE của SQL Server để không bị trùng khi nhiều người đặt cùng lúc.
 
@@ -44,9 +45,9 @@ Lược đồ quan hệ viết dạng văn bản (khóa chính in đậm, khóa 
 - DIA_CHI(**MaDC**, *MaTK*, TenNguoiNhan, SoDienThoai, DiaChiCuThe, PhuongXa, TinhThanh, MacDinh)
 - SACH(**MaSach**, TenSach, TheLoai, TacGia, NhaXuatBan, GiaBia, SoLuongTon, AnhBia)
 - KHUYEN_MAI(**MaKM**, PhanTramGiam, NgayHetHan)
-- DON_HANG(**MaDon**, *MaTK*, *MaKM*, NgayDat, TrangThai, TenNguoiNhan, SdtNguoiNhan, DiaChiGiao, GhiChu, PhuongThucTT, TrangThaiTT)
+- DON_HANG(**MaDon**, *MaTK*, *MaKM*, PhanTramGiam, NgayDat, TrangThai, TenNguoiNhan, SdtNguoiNhan, DiaChiGiao, GhiChu, PhuongThucTT, TrangThaiTT)
 - CHI_TIET_DON_HANG(***MaDon***, ***MaSach***, SoLuong, DonGiaBan)
-- HOA_DON(**MaHoaDon**, *MaDon*, TongTien, TienKhachDua, TienThoi, NgayLap)
+- HOA_DON(**MaHoaDon**, *MaDon*, *MaNV*, TongTien, NgayLap)
 - NHAT_KY_HE_THONG(**MaLog**, *MaTK*, TenDangNhap, HanhDong, DoiTuong, MaDoiTuong, NoiDung, DiaChiIP, ThoiGian)
 
 Bảng: Các mối liên kết giữa các bảng {#bang-lien-ket}
@@ -59,6 +60,7 @@ Bảng: Các mối liên kết giữa các bảng {#bang-lien-ket}
 | CHI_TIET_DON_HANG.MaDon | DON_HANG.MaDon | 1 – n | Một đơn có nhiều dòng chi tiết (xóa đơn thì xóa chi tiết) |
 | CHI_TIET_DON_HANG.MaSach | SACH.MaSach | 1 – n | Một sách có trong nhiều đơn; không xóa được sách đã bán |
 | HOA_DON.MaDon | DON_HANG.MaDon | 1 – 0..1 | Mỗi đơn có tối đa một hóa đơn (MaDon UNIQUE) |
+| HOA_DON.MaNV | NGUOI_DUNG.MaTK | 0..1 – n | Một nhân viên lập nhiều hóa đơn |
 | NHAT_KY_HE_THONG.MaTK | NGUOI_DUNG.MaTK | 0..1 – n | Một tài khoản có nhiều bản ghi nhật ký; NULL khi đăng nhập sai tên |
 
 ### Mô tả chi tiết các bảng
@@ -122,14 +124,15 @@ Bảng: Bảng DON_HANG – đơn hàng {#bang-don-hang}
 | 1 | MaDon | VARCHAR(10) | PK | Mã đơn (DH001), sinh từ seq_DonHang |
 | 2 | MaTK | VARCHAR(10) | NN, FK → NGUOI_DUNG | Người mua đặt đơn |
 | 3 | MaKM | VARCHAR(10) | FK → KHUYEN_MAI | Mã khuyến mãi áp dụng (có thể rỗng) |
-| 4 | NgayDat | DATETIME | NN, DF GETDATE() | Thời điểm đặt |
-| 5 | TrangThai | NVARCHAR(20) | NN, CK, DF 'Chờ duyệt' | Chờ duyệt / Đã duyệt / Đã hủy |
-| 6 | TenNguoiNhan | NVARCHAR(100) | | Người nhận (chép từ sổ địa chỉ) |
-| 7 | SdtNguoiNhan | VARCHAR(15) | | Số điện thoại người nhận |
-| 8 | DiaChiGiao | NVARCHAR(500) | | Địa chỉ giao đầy đủ |
-| 9 | GhiChu | NVARCHAR(255) | | Ghi chú của khách |
-| 10 | PhuongThucTT | NVARCHAR(30) | NN, CK, DF | Thanh toán khi nhận hàng / Chuyển khoản |
-| 11 | TrangThaiTT | NVARCHAR(20) | NN, CK, DF 'Chưa thanh toán' | Chưa thanh toán / Đã thanh toán |
+| 4 | PhanTramGiam | DECIMAL(5,2) | NN, CK [0; 100], DF 0 | % giảm chụp cứng tại thời điểm đặt |
+| 5 | NgayDat | DATETIME | NN, DF GETDATE() | Thời điểm đặt |
+| 6 | TrangThai | NVARCHAR(20) | NN, CK, DF 'Chờ duyệt' | Chờ duyệt / Đã duyệt / Đã hủy |
+| 7 | TenNguoiNhan | NVARCHAR(100) | | Người nhận (chép từ sổ địa chỉ) |
+| 8 | SdtNguoiNhan | VARCHAR(15) | | Số điện thoại người nhận |
+| 9 | DiaChiGiao | NVARCHAR(500) | | Địa chỉ giao đầy đủ |
+| 10 | GhiChu | NVARCHAR(255) | | Ghi chú của khách |
+| 11 | PhuongThucTT | NVARCHAR(30) | NN, CK, DF | Thanh toán khi nhận hàng / Chuyển khoản |
+| 12 | TrangThaiTT | NVARCHAR(20) | NN, CK, DF 'Chưa thanh toán' | Chưa thanh toán / Đã thanh toán / Chờ hoàn tiền / Đã hoàn tiền |
 
 Bảng: Bảng CHI_TIET_DON_HANG – chi tiết đơn hàng {#bang-ctdh}
 <!-- cot: 6,17,17,24,36 -->
@@ -146,10 +149,9 @@ Bảng: Bảng HOA_DON – hóa đơn bán hàng {#bang-hoa-don}
 |---|---|---|---|---|
 | 1 | MaHoaDon | VARCHAR(10) | PK | Mã hóa đơn (HD001), sinh từ seq_HoaDon |
 | 2 | MaDon | VARCHAR(10) | NN, UQ, FK → DON_HANG | Đơn được lập hóa đơn (quan hệ 1 – 1) |
-| 3 | TongTien | DECIMAL(18,0) | NN, CK ≥ 0 | Tổng tiền thanh toán |
-| 4 | TienKhachDua | DECIMAL(18,0) | NN, CK ≥ TongTien | Số tiền khách đưa |
-| 5 | TienThoi | DECIMAL(18,0) | NN, CK ≥ 0 | Tiền thối lại |
-| 6 | NgayLap | DATETIME | NN, DF GETDATE() | Thời điểm lập hóa đơn |
+| 3 | MaNV | VARCHAR(10) | FK → NGUOI_DUNG | Nhân viên lập hóa đơn |
+| 4 | TongTien | DECIMAL(18,0) | NN, CK ≥ 0 | Tổng tiền thanh toán |
+| 5 | NgayLap | DATETIME | NN, DF GETDATE() | Thời điểm lập hóa đơn |
 
 Bảng: Bảng NHAT_KY_HE_THONG – nhật ký hệ thống {#bang-nhat-ky}
 <!-- cot: 6,17,17,24,36 -->
@@ -248,11 +250,11 @@ Các hình dưới đây là ảnh chụp từ phần mềm đang chạy với d
 
 ![Danh sách đơn hàng của tôi](anh_giao_dien/s06_don_hang_cua_toi.png){#gd-don-cua-toi}
 
-**Đơn hàng của tôi** (5.5) liệt kê đơn theo các tab trạng thái (Tất cả, Chờ duyệt, Đã duyệt, Đã hủy) với ngày đặt, số cuốn, tổng tiền, trạng thái đơn và trạng thái thanh toán.
+**Đơn hàng của tôi** (5.5) liệt kê đơn theo các tab trạng thái (Tất cả, Chờ duyệt, Đã duyệt, Đã hủy) với ngày đặt, số cuốn, tổng tiền, trạng thái đơn, trạng thái thanh toán và nút "Hóa đơn" để xem/in lại hóa đơn của các đơn đã lập hóa đơn.
 
 ![Chi tiết đơn chuyển khoản kèm mã QR](anh_giao_dien/s07_don_chuyen_khoan_qr.png){#gd-qr}
 
-**Chi tiết đơn hàng** hiển thị thông báo trạng thái, thông tin giao hàng, thanh toán, bảng sách và tổng tiền. Với đơn chuyển khoản chưa thanh toán, trang hiển thị khung chuyển khoản gồm mã QR, ngân hàng, số tài khoản, chủ tài khoản, số tiền và nội dung chuyển khoản là mã đơn (tài khoản minh họa cho đồ án). Nút "Hủy đơn hàng" (5.6) chỉ hiện khi đơn còn chờ duyệt và chưa thanh toán.
+**Chi tiết đơn hàng** hiển thị thông báo trạng thái, thông tin giao hàng, thanh toán, bảng sách, tổng tiền và nút "Xem / In hóa đơn" (khi đơn đã có hóa đơn). Với đơn chuyển khoản chưa thanh toán, trang hiển thị khung chuyển khoản gồm mã QR, ngân hàng, số tài khoản, chủ tài khoản, số tiền và nội dung chuyển khoản là mã đơn (tài khoản minh họa cho đồ án). Nếu đơn chuyển khoản bị hủy sau khi đã nhận tiền, khung này thông báo trạng thái "Chờ hoàn tiền" / "Đã hoàn tiền" để khách theo dõi. Nút "Hủy đơn hàng" (5.6) chỉ hiện khi đơn còn chờ duyệt và chưa thanh toán.
 
 ![Tài khoản – sổ địa chỉ](anh_giao_dien/s08_so_dia_chi.png){#gd-so-dia-chi}
 
@@ -278,7 +280,7 @@ Các hình dưới đây là ảnh chụp từ phần mềm đang chạy với d
 
 ![Quản lý đơn hàng](anh_giao_dien/n04_quan_ly_don_hang.png){#gd-quan-ly-don}
 
-**Quản lý đơn hàng** (6.1 – 6.4): các tab trạng thái, ô tìm theo mã đơn/khách hàng và khoảng ngày. Mỗi dòng hiển thị phương thức và trạng thái thanh toán; nút thao tác thay đổi theo tình huống: đơn COD chờ duyệt có "Duyệt", "Hủy"; đơn chuyển khoản chưa nhận tiền có "Xác nhận đã nhận tiền" (chưa được duyệt); đơn đã duyệt chưa có hóa đơn có "Lập hóa đơn".
+**Quản lý đơn hàng** (6.1 – 6.5): các tab trạng thái (cùng nút lọc nhanh "Chờ hoàn tiền"), ô tìm theo mã đơn/khách hàng và khoảng ngày. Mỗi dòng hiển thị phương thức và trạng thái thanh toán; nút thao tác thay đổi theo tình huống: đơn COD chờ duyệt có "Duyệt", "Hủy"; đơn chuyển khoản chưa nhận tiền có "Xác nhận đã nhận tiền" (chưa được duyệt); đơn đã duyệt chưa có hóa đơn có "Lập hóa đơn"; đơn đã hủy ở trạng thái chờ hoàn tiền có "Xác nhận đã hoàn tiền".
 
 ![Chi tiết đơn hàng thiếu hàng (DH003)](anh_giao_dien/n05_chi_tiet_don_thieu_hang.png){#gd-thieu-hang}
 
@@ -286,15 +288,15 @@ Các hình dưới đây là ảnh chụp từ phần mềm đang chạy với d
 
 ![Lập hóa đơn bán hàng](anh_giao_dien/n06_lap_hoa_don.png){#gd-lap-hoa-don}
 
-**Lập hóa đơn** (7.1): hiển thị tạm tính, chiết khấu, tổng thanh toán. Với đơn COD, nhân viên nhập tiền khách đưa (cho người giao hàng) và hệ thống tính tiền thối ngay khi nhập, không cho lưu nếu tiền khách đưa nhỏ hơn tổng tiền; với đơn chuyển khoản (như hình), hệ thống tự ghi tiền khách đưa bằng tổng tiền, tiền thối bằng 0.
+**Lập hóa đơn** (7.1): hiển thị tạm tính, chiết khấu, tổng thanh toán và phương thức thanh toán. Với đơn chuyển khoản đã nhận tiền, nhân viên bấm "Lưu & in hóa đơn" để in kẹp theo gói sách; với đơn COD, sau khi giao hàng thành công và thu đủ tiền mặt, nhân viên bấm "Xác nhận đã thu COD & lập hóa đơn" để chốt thanh toán và ghi nhận doanh thu.
 
 ![Tra cứu hóa đơn theo khoảng thời gian](anh_giao_dien/n07_tra_cuu_hoa_don.png){#gd-tra-cuu-hoa-don}
 
-**Tra cứu hóa đơn** (7.3): chọn từ ngày – đến ngày tùy ý, tìm theo mã hóa đơn, mã đơn hoặc khách hàng; dòng tổng cộng cho biết tổng tiền các hóa đơn tìm được; mỗi dòng có nút xem/in lại.
+**Tra cứu hóa đơn** (7.3): chọn từ ngày – đến ngày tùy ý, tìm theo mã hóa đơn, mã đơn hoặc khách hàng; hiển thị cột Người lập hóa đơn, dòng tổng cộng cho biết tổng tiền các hóa đơn tìm được; mỗi dòng có nút xem/in lại.
 
 ![Xem và in hóa đơn](anh_giao_dien/n08_xem_in_hoa_don.png){#gd-in-hoa-don}
 
-**In hóa đơn** (7.2): mẫu hóa đơn gồm tên nhà sách, mã hóa đơn, mã đơn, ngày lập, tài khoản đặt, người nhận và địa chỉ giao, phương thức thanh toán, bảng chi tiết sách, tạm tính, chiết khấu, tổng thanh toán, tiền khách đưa, tiền thối. Khi bấm "In hóa đơn", trang chỉ in phần hóa đơn (ẩn thanh menu) theo khổ giấy nhỏ.
+**In hóa đơn** (7.2): mẫu hóa đơn gồm tên nhà sách, mã hóa đơn, mã đơn, ngày lập, tài khoản khách, nhân viên lập, người nhận và địa chỉ giao, phương thức thanh toán, bảng chi tiết sách, tạm tính, chiết khấu và tổng thanh toán. Khi bấm "In hóa đơn", trang chỉ in phần hóa đơn (ẩn thanh menu) theo khổ giấy nhỏ.
 
 ![Quản lý mã khuyến mãi](anh_giao_dien/n09_khuyen_mai.png){#gd-khuyen-mai}
 
@@ -302,7 +304,7 @@ Các hình dưới đây là ảnh chụp từ phần mềm đang chạy với d
 
 ![Thống kê – báo cáo](anh_giao_dien/n10_bao_cao_thong_ke.png){#gd-thong-ke}
 
-**Thống kê – báo cáo** (8.1 – 8.3): chọn khoảng thời gian (có nút nhanh Tháng này, 30 ngày, Năm nay); các thẻ số liệu; biểu đồ cột doanh thu theo ngày hoặc theo tháng; bảng top 5 sách bán chạy (số lượng bán, doanh số) và danh sách sách sắp hết hàng.
+**Thống kê – báo cáo** (8.1 – 8.3): chọn khoảng thời gian (có nút nhanh Tháng này, 30 ngày, Năm nay); các thẻ số liệu; biểu đồ cột doanh thu theo ngày hoặc theo tháng; bảng top 5 sách bán chạy (tính đồng bộ trên các đơn đã lập hóa đơn, hiển thị số lượng bán và giá trị bán trước chiết khấu) và danh sách sách sắp hết hàng.
 
 ### Giao diện quản trị viên
 
@@ -331,8 +333,8 @@ Bảng: Ma trận phân quyền theo vai trò {#bang-phan-quyen}
 | Đăng nhập, đăng ký | ✔ | | | |
 | Xem, tìm kiếm, lọc sách | ✔ | ✔ | ✔ | |
 | Hồ sơ cá nhân, đổi mật khẩu | | ✔ | ✔ | ✔ |
-| Sổ địa chỉ, đặt hàng, theo dõi và tự hủy đơn | | ✔ | | |
+| Sổ địa chỉ, đặt hàng, theo dõi – xem hóa đơn và tự hủy đơn | | ✔ | | |
 | Thêm, sửa, xóa sách và mã khuyến mãi | | | ✔ | |
-| Xác nhận tiền, duyệt, hủy đơn; lập, in, tra cứu hóa đơn; thống kê | | | ✔ | |
+| Xác nhận tiền, duyệt, hủy đơn, xác nhận hoàn tiền; lập, in, tra cứu hóa đơn; thống kê | | | ✔ | |
 | Quản lý tài khoản, phân quyền, khóa/mở khóa | | | | ✔ |
 | Xem tổng quan, nhật ký hệ thống | | | | ✔ |

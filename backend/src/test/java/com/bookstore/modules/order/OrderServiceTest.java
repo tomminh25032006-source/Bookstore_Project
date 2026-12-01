@@ -166,11 +166,60 @@ class OrderServiceTest {
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)),
                         Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
         when(invoiceRepository.existsByOrderMaDon("DH001")).thenReturn(false);
-        when(orderRepository.updateStatus("DH001", OrderStatus.APPROVED, OrderStatus.CANCELLED)).thenReturn(1);
+        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.APPROVED, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
 
         var result = orderService.cancel("DH001");
 
         assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    @Test
+    void huy_donChuyenKhoanDaNhanTien_chuyenSangChoHoanTien() {
+        Order paid = TestData.dh001(OrderStatus.PENDING);
+        paid.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        paid.setTrangThaiTT(PaymentStatus.PAID);
+        Order cancelled = TestData.dh001(OrderStatus.CANCELLED);
+        cancelled.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        cancelled.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
+        when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(paid), Optional.of(cancelled));
+        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.PENDING, PaymentStatus.PAID,
+                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND)).thenReturn(1);
+
+        var result = orderService.cancel("DH001");
+
+        assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
+    }
+
+    @Test
+    void xacNhanHoanTien_donChoHoanTien_chuyenSangDaHoanTien() {
+        Order pendingRefund = TestData.dh001(OrderStatus.CANCELLED);
+        pendingRefund.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        pendingRefund.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
+        Order refunded = TestData.dh001(OrderStatus.CANCELLED);
+        refunded.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        refunded.setTrangThaiTT(PaymentStatus.REFUNDED);
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(pendingRefund), Optional.of(refunded));
+        when(orderRepository.updateRefundStatus("DH001", OrderStatus.CANCELLED,
+                PaymentStatus.PENDING_REFUND, PaymentStatus.REFUNDED)).thenReturn(1);
+
+        var result = orderService.confirmRefund("DH001");
+
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.REFUNDED);
+    }
+
+    @Test
+    void xacNhanHoanTien_khongChoHoanTien_biChan() {
+        Order order = TestData.dh001(OrderStatus.CANCELLED);
+        order.setTrangThaiTT(PaymentStatus.UNPAID);
+        when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.confirmRefund("DH001"))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PAYMENT_CONFLICT));
+        verify(orderRepository, never()).updateRefundStatus(any(), any(), any(), any());
     }
 
     @Test
@@ -182,7 +231,7 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.cancel("DH001"))
                 .isInstanceOfSatisfying(BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_HAS_INVOICE));
-        verify(orderRepository, never()).updateStatus(any(), any(), any());
+        verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
     }
 
     @Test

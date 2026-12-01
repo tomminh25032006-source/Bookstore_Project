@@ -51,17 +51,20 @@ async function taoDuLieuDemo() {
   const d3 = await call('POST', '/orders', { items: [{ maSach: 'S011', soLuong: 3 }], maDC: 'DC003', phuongThucTT: 'COD' }, t2);
   await call('PATCH', `/orders/my/${d3.data.maDon}/cancel`, null, t2);
   const d4 = await call('POST', '/orders', { items: [{ maSach: 'S004', soLuong: 1 }, { maSach: 'S009', soLuong: 1 }], maDC: 'DC003', phuongThucTT: 'COD' }, t2);
-  // khach01: 1 đơn chuyển khoản chưa thanh toán (để chụp mã QR)
+  // khach01: 1 đơn chuyển khoản chưa thanh toán (để chụp mã QR) + 1 đơn chuyển khoản hủy để chụp Chờ hoàn tiền
   const d5 = await call('POST', '/orders', { items: [{ maSach: 'S008', soLuong: 1 }, { maSach: 'S003', soLuong: 2 }], maDC: 'DC001', phuongThucTT: 'BANK_TRANSFER' }, t1);
+  const d6 = await call('POST', '/orders', { items: [{ maSach: 'S001', soLuong: 1 }], maDC: 'DC001', phuongThucTT: 'BANK_TRANSFER' }, t1);
 
   // nhân viên: xác nhận tiền DH005 -> duyệt -> lập HĐ; duyệt đơn COD -> lập HĐ; xác nhận + duyệt đơn CK mới (chưa lập HĐ)
   await call('PATCH', '/staff/orders/DH005/confirm-payment', null, tn);
   await call('PATCH', '/staff/orders/DH005/approve', null, tn);
   await call('POST', '/staff/invoices', { maDon: 'DH005' }, tn);
   await call('PATCH', `/staff/orders/${d1.data.maDon}/approve`, null, tn);
-  await call('POST', '/staff/invoices', { maDon: d1.data.maDon, tienKhachDua: 300000 }, tn);
+  await call('POST', '/staff/invoices', { maDon: d1.data.maDon }, tn);
   await call('PATCH', `/staff/orders/${d2.data.maDon}/confirm-payment`, null, tn);
   await call('PATCH', `/staff/orders/${d2.data.maDon}/approve`, null, tn);
+  await call('PATCH', `/staff/orders/${d6.data.maDon}/confirm-payment`, null, tn);
+  await call('PATCH', `/staff/orders/${d6.data.maDon}/cancel`, null, tn);
   const thieu = await call('PATCH', '/staff/orders/DH003/approve', null, tn); // không đủ hàng
   console.log('Duyệt DH003 ->', thieu.code);
 

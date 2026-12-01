@@ -23,6 +23,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,10 @@ public class Order extends AssignedIdEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MaKM")
     private Promotion khuyenMai;
+
+    // Chụp cứng % giảm tại thời điểm đặt để sửa mã KM sau này không làm đổi tiền đơn cũ
+    @Column(name = "PhanTramGiam", nullable = false, precision = 5, scale = 2)
+    private BigDecimal phanTramGiam = BigDecimal.ZERO;
 
     @Column(name = "NgayDat", nullable = false)
     private LocalDateTime ngayDat;

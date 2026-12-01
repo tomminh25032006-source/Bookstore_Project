@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ"),
     PROMOTION_INVALID(HttpStatus.BAD_REQUEST, "Mã khuyến mãi không tồn tại hoặc đã hết hạn"),
-    INSUFFICIENT_PAYMENT(HttpStatus.BAD_REQUEST, "Tiền khách đưa không đủ để thanh toán"),
     PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "Mật khẩu xác nhận không khớp"),
     WRONG_PASSWORD(HttpStatus.BAD_REQUEST, "Mật khẩu hiện tại không đúng"),
     SELF_ACTION_FORBIDDEN(HttpStatus.BAD_REQUEST, "Không thể thực hiện thao tác này với chính tài khoản của bạn"),

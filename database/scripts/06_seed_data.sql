@@ -39,12 +39,12 @@ INSERT INTO KHUYEN_MAI (MaKM, PhanTramGiam, NgayHetHan) VALUES
 ('KM15', 15, '2027-03-31');
 
 -- Đơn hàng ban đầu đều ở trạng thái Chờ duyệt
-INSERT INTO DON_HANG (MaDon, MaTK, MaKM, NgayDat, TrangThai, TenNguoiNhan, SdtNguoiNhan, DiaChiGiao, GhiChu, PhuongThucTT, TrangThaiTT) VALUES
-('DH001', 'TK003', NULL,   '2026-10-01 09:15', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'273 An Dương Vương, Phường Chợ Quán, TP. Hồ Chí Minh', NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH002', 'TK003', 'KM10', '2026-10-02 14:30', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'12 Nguyễn Văn Bảo, Phường Hạnh Thông, TP. Hồ Chí Minh', N'Giao giờ hành chính', N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH003', 'TK004', NULL,   '2026-10-03 10:05', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH004', 'TK004', NULL,   '2026-10-04 16:45', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH005', 'TK004', NULL,   '2026-10-05 20:10', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Chuyển khoản',             N'Chưa thanh toán');
+INSERT INTO DON_HANG (MaDon, MaTK, MaKM, PhanTramGiam, NgayDat, TrangThai, TenNguoiNhan, SdtNguoiNhan, DiaChiGiao, GhiChu, PhuongThucTT, TrangThaiTT) VALUES
+('DH001', 'TK003', NULL,   0,  '2026-10-01 09:15', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'273 An Dương Vương, Phường Chợ Quán, TP. Hồ Chí Minh', NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH002', 'TK003', 'KM10', 10, '2026-10-02 14:30', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'12 Nguyễn Văn Bảo, Phường Hạnh Thông, TP. Hồ Chí Minh', N'Giao giờ hành chính', N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH003', 'TK004', NULL,   0,  '2026-10-03 10:05', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH004', 'TK004', NULL,   0,  '2026-10-04 16:45', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH005', 'TK004', NULL,   0,  '2026-10-05 20:10', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Chuyển khoản',             N'Chưa thanh toán');
 
 INSERT INTO CHI_TIET_DON_HANG (MaDon, MaSach, SoLuong, DonGiaBan) VALUES
 ('DH001', 'S001', 2, 86000),  ('DH001', 'S003', 1, 45000),
@@ -62,10 +62,10 @@ UPDATE DON_HANG SET TrangThai = N'Đã hủy' WHERE MaDon = 'DH004';
 -- DH005 (chuyển khoản, chưa nhận tiền) để demo "Xác nhận đã nhận tiền" rồi mới duyệt
 GO
 
--- Lập hóa đơn cho các đơn đã duyệt (COD: tiền khách đưa cho người giao hàng)
+-- Lập hóa đơn cho các đơn đã duyệt và đã thu tiền (nhân viên nv01 = TK002 lập)
 -- DH001: 2*86000 + 45000 = 217000 | DH002: (79000 + 189000) * 90% = 241200
-INSERT INTO HOA_DON (MaHoaDon, MaDon, TongTien, TienKhachDua, TienThoi, NgayLap) VALUES
-('HD001', 'DH001', 217000, 250000, 33000, '2026-10-01 09:40'),
-('HD002', 'DH002', 241200, 250000,  8800, '2026-10-02 15:00');
+INSERT INTO HOA_DON (MaHoaDon, MaDon, MaNV, TongTien, NgayLap) VALUES
+('HD001', 'DH001', 'TK002', 217000, '2026-10-01 09:40'),
+('HD002', 'DH002', 'TK002', 241200, '2026-10-02 15:00');
 UPDATE DON_HANG SET TrangThaiTT = N'Đã thanh toán' WHERE MaDon IN ('DH001', 'DH002');
 GO

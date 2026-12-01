@@ -26,7 +26,6 @@
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | DTO sai (thiếu trường, số âm, minPrice > maxPrice, SĐT sai định dạng); `details` = danh sách `{field, message}` |
 | 400 | `PROMOTION_INVALID` | Mã KM không tồn tại / hết hạn |
-| 400 | `INSUFFICIENT_PAYMENT` | Tiền khách đưa < tổng tiền (đơn COD) |
 | 400 | `ADDRESS_REQUIRED` | Đặt hàng không gửi `maDC` lẫn `giaoHang` |
 | 400 | `ADDRESS_LIMIT` | Sổ địa chỉ đã đủ 10 địa chỉ |
 | 409 | `ADDRESS_DUPLICATE` | Địa chỉ đã có trong sổ (BR-26) |
@@ -99,7 +98,7 @@
   "doiTuong": "Đơn hàng", "maDoiTuong": "DH007", "noiDung": "Duyệt đơn, trừ tồn kho",
   "diaChiIP": "127.0.0.1", "thoiGian": "2026-10-30T15:19:12" }
 ```
-`hanhDong` ∈ `LOGIN_SUCCESS, LOGIN_FAILED, REGISTER, PROFILE_UPDATE, PASSWORD_CHANGE, USER_CREATE, USER_UPDATE, USER_ROLE_CHANGE, USER_RESET_PASSWORD, USER_LOCK, USER_UNLOCK, ORDER_CREATE, ORDER_CANCEL_BY_CUSTOMER, ORDER_APPROVE, ORDER_CANCEL, PAYMENT_CONFIRM, INVOICE_CREATE, BOOK_CREATE, BOOK_UPDATE, BOOK_DELETE, PROMOTION_CREATE, PROMOTION_UPDATE, PROMOTION_DELETE`.
+`hanhDong` ∈ `LOGIN_SUCCESS, LOGIN_FAILED, REGISTER, PROFILE_UPDATE, PASSWORD_CHANGE, USER_CREATE, USER_UPDATE, USER_ROLE_CHANGE, USER_RESET_PASSWORD, USER_LOCK, USER_UNLOCK, ORDER_CREATE, ORDER_CANCEL_BY_CUSTOMER, ORDER_APPROVE, ORDER_CANCEL, PAYMENT_CONFIRM, PAYMENT_REFUND, INVOICE_CREATE, BOOK_CREATE, BOOK_UPDATE, BOOK_DELETE, PROMOTION_CREATE, PROMOTION_UPDATE, PROMOTION_DELETE`.
 
 ## 5. Sách – `/api/books`
 | Method | Endpoint | Quyền | Body / Query |
@@ -133,6 +132,7 @@
 | POST | `/orders` | `CreateOrderRequest` | Tạo đơn "Chờ duyệt / Chưa thanh toán" |
 | GET | `/orders/my` | `?trangThai=&page=` | Chỉ đơn của chính mình |
 | GET | `/orders/my/{maDon}` | – | 404 nếu không phải của mình |
+| GET | `/orders/my/{maDon}/invoice` | – | Xem/in hóa đơn của đơn mình (404 nếu chưa có hoặc không phải của mình) |
 | PATCH | `/orders/my/{maDon}/cancel` | – | Tự hủy, chỉ khi PENDING và UNPAID |
 
 ```jsonc
@@ -154,6 +154,7 @@
 | GET | `/staff/orders` | `?trangThai=&keyword=&from=&to=&chuaCoHoaDon=&phuongThucTT=&trangThaiTT=&page=` |
 | GET | `/staff/orders/{maDon}` | – (kèm tồn kho hiện tại từng dòng) |
 | PATCH | `/staff/orders/{maDon}/confirm-payment` | – (chỉ đơn chuyển khoản, chưa hủy, chưa thanh toán) |
+| PATCH | `/staff/orders/{maDon}/confirm-refund` | – (chỉ đơn đã hủy ở trạng thái `PENDING_REFUND`) |
 | PATCH | `/staff/orders/{maDon}/approve` | – (đơn chuyển khoản phải đã thanh toán) |
 | PATCH | `/staff/orders/{maDon}/cancel` | – |
 
@@ -180,9 +181,9 @@
 | Method | Endpoint | Body / Query |
 |---|---|---|
 | GET | `/staff/invoices/preview?maDon=` | – → `{tamTinh, chietKhau, tongTien, maKM, phanTramGiam, phuongThucTT, trangThaiTT}` |
-| POST | `/staff/invoices` | `{maDon, tienKhachDua}` – `tienKhachDua` bắt buộc với COD, bỏ qua với chuyển khoản |
+| POST | `/staff/invoices` | `{maDon}` – lưu `MaNV` từ user đang đăng nhập; COD xác nhận đã thu đủ tiền, chuyển khoản yêu cầu đã nhận tiền |
 | GET | `/staff/invoices` | `?from=&to=&keyword=&page=&sort=ngayLap,desc` |
-| GET | `/staff/invoices/{maHoaDon}` | – → `InvoiceDetailDto` (đủ để in, gồm địa chỉ giao & phương thức TT) |
+| GET | `/staff/invoices/{maHoaDon}` | – → `InvoiceDetailDto` (`{maHoaDon, ngayLap, nguoiLap, tongTien, order}`) |
 
 ## 9. Báo cáo – `/api/staff/reports` (STAFF)
 | Method | Endpoint | Query | Response |

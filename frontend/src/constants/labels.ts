@@ -25,6 +25,8 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   UNPAID: 'Chưa thanh toán',
   PAID: 'Đã thanh toán',
+  PENDING_REFUND: 'Chờ hoàn tiền',
+  REFUNDED: 'Đã hoàn tiền',
 };
 
 /** Thông báo trạng thái đơn gửi tới người mua (đầu ra của hệ thống). */
@@ -51,6 +53,7 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   ORDER_APPROVE: 'Duyệt đơn',
   ORDER_CANCEL: 'Hủy đơn',
   PAYMENT_CONFIRM: 'Xác nhận chuyển khoản',
+  PAYMENT_REFUND: 'Xác nhận hoàn tiền',
   INVOICE_CREATE: 'Lập hóa đơn',
   BOOK_CREATE: 'Thêm sách',
   BOOK_UPDATE: 'Sửa sách',
@@ -65,7 +68,7 @@ export function auditTone(action: AuditAction): 'danger' | 'warning' | 'success'
   if (action === 'LOGIN_FAILED' || action.endsWith('_DELETE') || action === 'USER_LOCK' || action.includes('CANCEL')) {
     return 'danger';
   }
-  if (action === 'USER_ROLE_CHANGE' || action === 'USER_RESET_PASSWORD' || action === 'PASSWORD_CHANGE') return 'warning';
+  if (action === 'USER_ROLE_CHANGE' || action === 'USER_RESET_PASSWORD' || action === 'PASSWORD_CHANGE' || action === 'PAYMENT_REFUND') return 'warning';
   if (action === 'ORDER_APPROVE' || action === 'PAYMENT_CONFIRM' || action === 'INVOICE_CREATE') return 'success';
   if (action === 'LOGIN_SUCCESS') return '';
   return 'info';

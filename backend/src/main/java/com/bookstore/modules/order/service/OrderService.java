@@ -29,6 +29,7 @@ import com.bookstore.modules.order.repository.OrderSpecifications;
 import com.bookstore.modules.profile.dto.ProfileDtos.AddressRequest;
 import com.bookstore.modules.profile.entity.Address;
 import com.bookstore.modules.profile.service.ProfileService;
+import com.bookstore.modules.promotion.entity.Promotion;
 import com.bookstore.modules.promotion.service.PromotionService;
 import com.bookstore.modules.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -102,7 +104,11 @@ public class OrderService {
         order.setGhiChu(StringUtils.hasText(request.ghiChu()) ? request.ghiChu().trim() : null);
         applyDelivery(maTK, request, order);
         if (StringUtils.hasText(request.maKM())) {
-            order.setKhuyenMai(promotionService.requireValid(request.maKM()));
+            Promotion promo = promotionService.requireValid(request.maKM());
+            order.setKhuyenMai(promo);
+            order.setPhanTramGiam(promo.getPhanTramGiam());
+        } else {
+            order.setPhanTramGiam(BigDecimal.ZERO);
         }
         // BR-10: DonGiaBan = GiaBia tại thời điểm đặt (gán trong constructor OrderItem)
         quantities.forEach((maSach, soLuong) -> order.addItem(new OrderItem(books.get(maSach), soLuong)));
@@ -139,7 +145,8 @@ public class OrderService {
             throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
                     "Đơn đã được xác nhận thanh toán. Vui lòng liên hệ nhà sách để hủy và hoàn tiền.");
         }
-        changeStatus(maDon, OrderStatus.PENDING, OrderStatus.CANCELLED);
+        changeStatusAndPayment(maDon, OrderStatus.PENDING, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID);
         auditLogService.log(AuditAction.ORDER_CANCEL_BY_CUSTOMER, ENTITY, maDon, "Người mua tự hủy đơn");
         return toDetail(loadDetails(maDon));
     }
@@ -188,7 +195,7 @@ public class OrderService {
 
     /**
      * BR-13: hủy đơn "Chờ duyệt" (không đổi kho) hoặc "Đã duyệt" nhưng chưa lập hóa đơn (trigger hoàn kho).
-     * Đơn đã thanh toán chuyển khoản: nhân viên hoàn tiền thủ công cho khách (ghi vào nhật ký).
+     * Đơn đã thanh toán chuyển khoản: chuyển sang "Chờ hoàn tiền" để nhân viên xử lý và xác nhận hoàn tiền.
      */
     @Transactional
     public OrderDetailDto cancel(String maDon) {
@@ -200,11 +207,35 @@ public class OrderService {
         if (current == OrderStatus.APPROVED && invoiceRepository.existsByOrderMaDon(maDon)) {
             throw new BusinessException(ErrorCode.ORDER_HAS_INVOICE);
         }
-        boolean needRefund = order.isPaid();
-        changeStatus(maDon, current, OrderStatus.CANCELLED);
+        PaymentStatus currentPayment = order.getTrangThaiTT();
+        PaymentStatus nextPayment = currentPayment == PaymentStatus.PAID
+                ? PaymentStatus.PENDING_REFUND
+                : currentPayment;
+        changeStatusAndPayment(maDon, current, currentPayment, OrderStatus.CANCELLED, nextPayment);
         auditLogService.log(AuditAction.ORDER_CANCEL, ENTITY, maDon,
                 (current == OrderStatus.APPROVED ? "Hủy đơn đã duyệt, hoàn kho" : "Hủy đơn chờ duyệt")
-                        + (needRefund ? " – cần hoàn tiền chuyển khoản cho khách" : ""));
+                        + (nextPayment == PaymentStatus.PENDING_REFUND
+                                ? " – chuyển sang chờ hoàn tiền cho khách"
+                                : ""));
+        return toDetail(loadDetails(maDon));
+    }
+
+    /** Nhân viên xác nhận đã chuyển khoản hoàn tiền cho đơn đã hủy ở trạng thái "Chờ hoàn tiền". */
+    @Transactional
+    public OrderDetailDto confirmRefund(String maDon) {
+        Order order = loadDetails(maDon);
+        if (order.getTrangThai() != OrderStatus.CANCELLED || order.getTrangThaiTT() != PaymentStatus.PENDING_REFUND) {
+            throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
+                    "Chỉ xác nhận hoàn tiền cho đơn đã hủy đang ở trạng thái chờ hoàn tiền");
+        }
+        String tongTien = MoneyUtils.format(pricingService.calculate(order).tongTien());
+        if (orderRepository.updateRefundStatus(maDon, OrderStatus.CANCELLED,
+                PaymentStatus.PENDING_REFUND, PaymentStatus.REFUNDED) == 0) {
+            throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
+                    "Đơn hàng vừa được xử lý bởi người khác, vui lòng tải lại trang");
+        }
+        auditLogService.log(AuditAction.PAYMENT_REFUND, ENTITY, maDon,
+                "Xác nhận đã hoàn tiền " + tongTien + " cho khách hàng");
         return toDetail(loadDetails(maDon));
     }
 
@@ -255,6 +286,14 @@ public class OrderService {
 
     private void changeStatus(String maDon, OrderStatus from, OrderStatus to) {
         if (orderRepository.updateStatus(maDon, from, to) == 0) {
+            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Đơn hàng vừa được xử lý bởi người khác, vui lòng tải lại trang");
+        }
+    }
+
+    private void changeStatusAndPayment(String maDon, OrderStatus fromStatus, PaymentStatus fromPayment,
+                                        OrderStatus toStatus, PaymentStatus toPayment) {
+        if (orderRepository.updateStatusAndPayment(maDon, fromStatus, fromPayment, toStatus, toPayment) == 0) {
             throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
                     "Đơn hàng vừa được xử lý bởi người khác, vui lòng tải lại trang");
         }

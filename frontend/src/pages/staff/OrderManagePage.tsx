@@ -8,11 +8,12 @@ import { PaymentBadge } from '@/features/order/components/PaymentInfo';
 import { StaffOrderActions } from '@/features/order/components/StaffOrderActions';
 import { useStaffOrders } from '@/features/order/hooks/useOrders';
 import { useDebounce } from '@/hooks/useDebounce';
-import type { OrderStatus } from '@/types';
+import type { OrderStatus, PaymentStatus } from '@/types';
 import { formatCurrency, formatDateTime } from '@/utils/format';
 
 export default function OrderManagePage() {
   const [status, setStatus] = useState<OrderStatus | undefined>('PENDING');
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | undefined>();
   const [keyword, setKeyword] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -21,6 +22,7 @@ export default function OrderManagePage() {
 
   const { data, isLoading, error } = useStaffOrders({
     trangThai: status,
+    trangThaiTT: paymentStatus,
     keyword: debouncedKeyword,
     from,
     to,
@@ -30,17 +32,36 @@ export default function OrderManagePage() {
     sort: status === 'PENDING' ? 'ngayDat,asc' : 'ngayDat,desc',
   });
 
+  const onlyPendingRefund = status === 'CANCELLED' && paymentStatus === 'PENDING_REFUND';
+
   return (
     <>
       <PageHeader title="Quản lý đơn hàng" subtitle="Duyệt đơn (trừ kho), hủy đơn (hoàn kho) và lập hóa đơn" />
       <div className="toolbar">
         <StatusTabs
-          value={status}
+          value={onlyPendingRefund ? undefined : status}
           onChange={(s) => {
             setStatus(s);
+            setPaymentStatus(undefined);
             setPage(0);
           }}
         />
+        <button
+          type="button"
+          className={`chip ${onlyPendingRefund ? 'chip--active' : ''}`}
+          onClick={() => {
+            if (onlyPendingRefund) {
+              setStatus('PENDING');
+              setPaymentStatus(undefined);
+            } else {
+              setStatus('CANCELLED');
+              setPaymentStatus('PENDING_REFUND');
+            }
+            setPage(0);
+          }}
+        >
+          Chờ hoàn tiền
+        </button>
       </div>
       <div className="toolbar">
         <div className="field toolbar__grow">

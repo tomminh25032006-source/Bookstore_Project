@@ -48,16 +48,17 @@ flowchart TB
 | Chi tiết sách | `/books/:maSach` | Ảnh bìa, thông tin, tồn kho, chọn SL, "Thêm vào giỏ" | `GET /books/{id}` |
 | Giỏ hàng | `/cart` | Danh sách sách (tăng/giảm/xóa), tạm tính | – (cartStore) |
 | Thanh toán | `/checkout` | 3 bước: **địa chỉ giao** (chọn trong sổ / nhập mới + lưu), **phương thức thanh toán** (COD / Chuyển khoản), kiểm tra sách & ghi chú; bên phải: mã KM + tóm tắt tiền | `GET /profile/addresses`, `POST /promotions/validate`, `POST /orders` |
-| Đơn của tôi | `/my-orders` | Tab theo trạng thái, cột thanh toán | `GET /orders/my` |
-| Chi tiết đơn của tôi | `/my-orders/:maDon` | Thông báo trạng thái, **khung chuyển khoản (QR VietQR)** nếu chưa thanh toán, giao hàng & thanh toán, nút tự hủy | `GET /orders/my/{id}`, `PATCH .../cancel` |
+| Đơn của tôi | `/my-orders` | Tab theo trạng thái, cột thanh toán (4 trạng thái), nút Hóa đơn | `GET /orders/my` |
+| Chi tiết đơn của tôi | `/my-orders/:maDon` | Thông báo trạng thái, **khung chuyển khoản (QR VietQR)** / trạng thái hoàn tiền, giao hàng & thanh toán, nút xem hóa đơn, nút tự hủy | `GET /orders/my/{id}`, `PATCH .../cancel` |
+| Hóa đơn của tôi | `/my-orders/:maDon/invoice` | `InvoicePrintView` (kèm tên nhân viên lập) + nút In | `GET /orders/my/{id}/invoice` |
 | Tài khoản | `/account` | Tab Thông tin cá nhân (`ProfileInfoForm`), Sổ địa chỉ (`AddressBook` + `AddressFormModal`), Đổi mật khẩu (`ChangePasswordCard`) | `/profile`, `/profile/addresses/*`, `/auth/change-password` |
 | Đăng nhập / Đăng ký | `/login`, `/register` | Trang chia đôi (ảnh bìa sách + form); đăng ký có họ tên | `/auth/*` |
 | Đăng nhập Admin | `/admin/login` | Giao diện riêng, nền tối | `/auth/login` (từ chối nếu không phải ADMIN) |
 | Dashboard NV | `/staff/dashboard` | KPI cards, đơn chờ duyệt cũ nhất, sách sắp hết | `/staff/reports/summary`, `/low-stock`, `/staff/orders?trangThai=PENDING` |
 | Quản lý sách | `/staff/books` | Bảng + `BookFormModal` (có ô link ảnh bìa và xem trước) + `ConfirmDialog` | `/books` CRUD |
-| Quản lý đơn | `/staff/orders` | Tabs trạng thái, cột thanh toán, nút **Xác nhận đã nhận tiền** / Duyệt / Hủy / Lập hóa đơn | `/staff/orders/*` |
-| Chi tiết đơn | `/staff/orders/:maDon` | Giao hàng & thanh toán, bảng chi tiết **kèm tồn kho**, cảnh báo thiếu hàng / chờ xác nhận tiền | `GET /staff/orders/{id}` |
-| Lập hóa đơn | `/staff/invoices/new?maDon=` | Tóm tắt tiền; COD: ô "Tiền khách đưa", tiền thối realtime; Chuyển khoản: tự ghi đủ tiền | `/invoices/preview`, `POST /invoices` |
+| Quản lý đơn | `/staff/orders` | Tabs trạng thái + chip lọc "Chờ hoàn tiền", cột thanh toán, nút **Xác nhận đã nhận tiền** / Duyệt / Hủy / **Xác nhận đã hoàn tiền** / Lập hóa đơn | `/staff/orders/*` |
+| Chi tiết đơn | `/staff/orders/:maDon` | Giao hàng & thanh toán, bảng chi tiết **kèm tồn kho**, cảnh báo thiếu hàng / chờ xác nhận tiền / chờ hoàn tiền | `GET /staff/orders/{id}` |
+| Lập hóa đơn | `/staff/invoices/new?maDon=` | Tóm tắt tiền & phương thức; COD xác nhận đã giao & thu đủ tiền; Chuyển khoản xác nhận lưu & in kẹp gói sách | `/invoices/preview`, `POST /invoices` |
 | Tra cứu hóa đơn | `/staff/invoices` | Khoảng ngày, ô tìm kiếm, bảng | `GET /staff/invoices` |
 | Xem / in hóa đơn | `/staff/invoices/:maHoaDon` | `InvoicePrintView` (có người nhận, địa chỉ, PT thanh toán) + nút In | `GET /staff/invoices/{id}` |
 | Khuyến mãi | `/staff/promotions` | Bảng + form | `/staff/promotions` |
@@ -113,7 +114,7 @@ export type OrderStatus = 'PENDING' | 'APPROVED' | 'CANCELLED';
 export interface Book { maSach: string; tenSach: string; theLoai: string; tacGia: string; nhaXuatBan?: string; giaBia: number; soLuongTon: number; }
 export interface OrderItem { maSach: string; tenSach: string; soLuong: number; donGiaBan: number; thanhTien: number; soLuongTon?: number; }
 export interface Order { maDon: string; tenDangNhap: string; ngayDat: string; trangThai: OrderStatus; items: OrderItem[]; tamTinh: number; chietKhau: number; tongTien: number; khuyenMai?: { maKM: string; phanTramGiam: number }; maHoaDon?: string; }
-export interface Invoice { maHoaDon: string; maDon: string; tongTien: number; tienKhachDua: number; tienThoi: number; ngayLap: string; order?: Order; }
+export interface Invoice { maHoaDon: string; maDon: string; tenDangNhap: string; nguoiLap?: string | null; tongTien: number; ngayLap: string; phuongThucTT: PaymentMethod; }
 export interface Page<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number; }
 ```
 

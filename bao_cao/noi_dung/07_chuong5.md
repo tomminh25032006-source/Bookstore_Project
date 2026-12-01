@@ -18,17 +18,18 @@ Bảng: Đối chiếu kết quả với yêu cầu đồ án {#bang-doi-chieu}
 
 ## Ưu điểm
 
-- Tồn kho được trừ/hoàn bằng trigger trong CSDL, và khi đổi trạng thái đơn có kiểm tra trạng thái cũ, nên không bị trừ kho hai lần khi hai nhân viên cùng thao tác.
-- Đơn hàng lưu lại giá bán và địa chỉ giao lúc đặt, nên sửa giá sách hay sửa sổ địa chỉ sau này không làm thay đổi đơn và hóa đơn cũ.
-- Phân quyền kiểm tra ở máy chủ, giao diện Admin tách riêng, có nhật ký để biết ai đã duyệt, hủy đơn.
-- Có 33 ca kiểm thử tự động và dữ liệu demo cho các trường hợp như thiếu hàng, mã hết hạn, tài khoản bị khóa.
+- Tồn kho được trừ/hoàn bằng trigger trong CSDL, và khi đổi trạng thái đơn/thanh toán có kiểm tra nguyên tử trạng thái cũ, nên không bị trừ kho hai lần hay phát sinh trạng thái mâu thuẫn khi hai nhân viên cùng thao tác.
+- Đơn hàng lưu lại giá bán, phần trăm giảm giá và địa chỉ giao lúc đặt, còn hóa đơn lưu mã nhân viên lập, nên sửa giá sách, sửa mã khuyến mãi, sửa sổ địa chỉ hay khóa tài khoản nhân viên nghỉ việc sau này đều không làm sai lệch đơn và hóa đơn cũ.
+- Có luồng hoàn tiền rõ ràng (`Chờ hoàn tiền` → `Đã hoàn tiền`), khách tự xem/in được hóa đơn của mình, và thống kê sách bán chạy đồng bộ hoàn toàn với hóa đơn đã lập.
+- Phân quyền kiểm tra ở máy chủ, giao diện Admin tách riêng, có nhật ký để biết ai đã duyệt, hủy đơn, xác nhận tiền hay hoàn tiền.
+- Có 38 ca kiểm thử tự động và dữ liệu demo cho các trường hợp như thiếu hàng, mã hết hạn, tài khoản bị khóa.
 
 ## Hạn chế
 
-- Chưa kết nối cổng thanh toán thật, nhân viên phải tự kiểm tra tiền chuyển khoản.
+- Chưa kết nối cổng thanh toán thật, nhân viên phải tự kiểm tra sao kê khi xác nhận tiền chuyển khoản và hoàn tiền.
 - Chưa có phiếu nhập kho, nhập hàng bằng cách sửa số lượng tồn của sách.
 - Chưa gửi email/SMS khi đơn đổi trạng thái.
-- Chưa tính phí vận chuyển; hoàn tiền cho đơn chuyển khoản bị hủy vẫn làm tay.
+- Chưa tích hợp đơn vị vận chuyển bên thứ ba và chưa tính phí vận chuyển.
 - Khuyến mãi chỉ giảm theo phần trăm.
 
 ## Hướng phát triển

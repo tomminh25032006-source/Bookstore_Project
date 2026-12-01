@@ -17,7 +17,15 @@ const ACTION_GROUPS: { label: string; actions: AuditAction[] }[] = [
   },
   {
     label: 'Đơn hàng & thanh toán',
-    actions: ['ORDER_CREATE', 'ORDER_CANCEL_BY_CUSTOMER', 'ORDER_APPROVE', 'ORDER_CANCEL', 'PAYMENT_CONFIRM', 'INVOICE_CREATE'],
+    actions: [
+      'ORDER_CREATE',
+      'ORDER_CANCEL_BY_CUSTOMER',
+      'ORDER_APPROVE',
+      'ORDER_CANCEL',
+      'PAYMENT_CONFIRM',
+      'PAYMENT_REFUND',
+      'INVOICE_CREATE',
+    ],
   },
   {
     label: 'Danh mục',

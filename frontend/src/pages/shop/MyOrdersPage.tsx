@@ -65,9 +65,16 @@ export default function MyOrdersPage() {
                         <PaymentBadge method={o.phuongThucTT} status={o.trangThaiTT} />
                       </td>
                       <td className="text-right">
-                        <Link to={`/my-orders/${o.maDon}`} className="btn btn--ghost btn--sm">
-                          Xem
-                        </Link>
+                        <div className="table__actions" style={{ justifyContent: 'flex-end' }}>
+                          {o.maHoaDon && (
+                            <Link to={`/my-orders/${o.maDon}/invoice`} className="btn btn--primary btn--sm">
+                              Hóa đơn
+                            </Link>
+                          )}
+                          <Link to={`/my-orders/${o.maDon}`} className="btn btn--ghost btn--sm">
+                            Xem
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))}

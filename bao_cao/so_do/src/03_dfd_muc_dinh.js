@@ -29,6 +29,8 @@ const nodes = [
   S('D7c', 565, 482, 'D7', 'Nhật ký hệ thống', { w: 165, dup: true }),
   S('D3b', 760, 527, 'D3', 'Sách', { w: 100 }),
   S('D5', 540, 660, 'D5', 'Đơn hàng', { w: 140 }),
+  S('D6b', 435, 738, 'D6', 'Hóa đơn', { w: 115, dup: true }),
+  S('D1b', 575, 865, 'D1', 'Tài khoản', { w: 120, dup: true }),
   S('D6', 905, 790, 'D6', 'Hóa đơn', { w: 130 }),
   S('D7b', 935, 950, 'D7', 'Nhật ký hệ thống', { w: 150, dup: true }),
   S('D4', 520, 950, 'D4', 'Khuyến mãi', { w: 140 }),
@@ -70,6 +72,7 @@ const edges = [
   F('D3a', 'P5', 'Giá bìa,\nsố lượng tồn', { t: 0.3 }),
   F('D4', 'P5', 'Thông tin\nmã khuyến mãi', { t: 0.62 }),
   ...PAIR('D5', 'P5', 'Đơn hàng\ncủa khách', 'Đơn hàng mới,\nđơn đã hủy'),
+  F('D6b', 'P5', 'Hóa đơn của\nđơn hàng', { lp: [340, 725], anchor: 'end' }),
   F('P5', 'D7c', 'Nhật ký thao tác'),
   // ---- 6.0
   ...PAIR('D5', 'P6', 'Thông tin đơn hàng', 'Trạng thái đơn,\nthanh toán', { lpa: [622, 612], anca: 'start', lpb: [655, 560], ancb: 'end' }),
@@ -78,11 +81,11 @@ const edges = [
   F('P6', 'D7c', 'Nhật ký thao tác'),
   // ---- 7.0
   ...PAIR('D5', 'P7', 'Chi tiết đơn hàng', 'Trạng thái thanh toán'),
-  F('D4', 'P7', 'Phần trăm giảm'),
+  F('D1b', 'P7', 'Tên nhân viên'),
   ...PAIR('D6', 'P7', 'Thông tin hóa đơn', 'Hóa đơn mới'),
   F('P7', 'D7b', 'Nhật ký\nthao tác', { sa: [772, 905], lp: [810, 955] }),
   // ---- 8.0
-  F('D6', 'P8', 'Doanh thu'),
+  F('D6', 'P8', 'Doanh thu,\nhóa đơn đã lập'),
   F('D5', 'P8', 'Số liệu\nđơn hàng'),
   F('D3b', 'P8', 'Thông tin sách, tồn kho'),
 ];

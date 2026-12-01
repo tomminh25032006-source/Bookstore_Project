@@ -3,6 +3,8 @@ package com.bookstore.modules.order.controller;
 import com.bookstore.common.enums.OrderStatus;
 import com.bookstore.common.response.ApiResponse;
 import com.bookstore.common.response.PageResponse;
+import com.bookstore.modules.invoice.dto.InvoiceDtos.InvoiceDetailDto;
+import com.bookstore.modules.invoice.service.InvoiceService;
 import com.bookstore.modules.order.dto.OrderDtos.CreateOrderRequest;
 import com.bookstore.modules.order.dto.OrderDtos.OrderDetailDto;
 import com.bookstore.modules.order.dto.OrderDtos.OrderSummaryDto;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CustomerOrderController {
 
     private final OrderService orderService;
+    private final InvoiceService invoiceService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -52,6 +55,11 @@ public class CustomerOrderController {
     @GetMapping("/my/{maDon}")
     public ApiResponse<OrderDetailDto> getMine(@CurrentUser UserPrincipal me, @PathVariable String maDon) {
         return ApiResponse.ok(orderService.getMine(me.getMaTK(), maDon));
+    }
+
+    @GetMapping("/my/{maDon}/invoice")
+    public ApiResponse<InvoiceDetailDto> getMyInvoice(@CurrentUser UserPrincipal me, @PathVariable String maDon) {
+        return ApiResponse.ok(invoiceService.getMine(me.getMaTK(), maDon));
     }
 
     @PatchMapping("/my/{maDon}/cancel")

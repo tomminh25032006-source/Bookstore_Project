@@ -34,7 +34,16 @@ export default function MyOrderDetailPage() {
       <PageHeader
         title={`Đơn hàng ${maDon}`}
         subtitle={order && `Đặt lúc ${formatDateTime(order.ngayDat)}`}
-        actions={<Link to="/my-orders">← Tất cả đơn hàng</Link>}
+        actions={
+          <>
+            <Link to="/my-orders">← Tất cả đơn hàng</Link>
+            {order?.maHoaDon && (
+              <Link to={`/my-orders/${order.maDon}/invoice`} className="btn btn--primary">
+                Xem / In hóa đơn
+              </Link>
+            )}
+          </>
+        }
       />
       <QueryState isLoading={isLoading} error={error}>
         {order && (

@@ -7,6 +7,7 @@ export const queryKeys = {
   categories: () => ['books', 'categories'] as const,
   myOrders: (f?: OrderFilter) => ['orders', 'my', f] as const,
   myOrder: (id: string) => ['orders', 'my', 'detail', id] as const,
+  myOrderInvoice: (id: string) => ['orders', 'my', 'invoice', id] as const,
   staffOrders: (f?: OrderFilter) => ['orders', 'staff', f] as const,
   staffOrder: (id: string) => ['orders', 'staff', 'detail', id] as const,
   invoices: (f?: InvoiceFilter) => ['invoices', 'list', f] as const,

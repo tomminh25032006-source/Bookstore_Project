@@ -8,7 +8,9 @@ import java.util.Arrays;
 @Getter
 public enum PaymentStatus {
     UNPAID("Chưa thanh toán"),
-    PAID("Đã thanh toán");
+    PAID("Đã thanh toán"),
+    PENDING_REFUND("Chờ hoàn tiền"),
+    REFUNDED("Đã hoàn tiền");
 
     private final String dbValue;
 

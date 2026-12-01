@@ -29,6 +29,11 @@ public final class TestData {
                 .vaiTro(Role.CUSTOMER).trangThaiTK(AccountStatus.ACTIVE).build();
     }
 
+    public static User staff() {
+        return User.builder().maTK("TK002").tenDangNhap("nv01").hoTen("Trần Thu Hà").matKhau("x")
+                .vaiTro(Role.STAFF).trangThaiTK(AccountStatus.ACTIVE).build();
+    }
+
     public static Promotion promotion(String maKM, int percent, LocalDate expiry) {
         Promotion p = new Promotion();
         p.setMaKM(maKM);
@@ -44,6 +49,7 @@ public final class TestData {
         order.setNgayDat(LocalDateTime.of(2026, 10, 1, 9, 15));
         order.setTrangThai(status);
         order.setKhuyenMai(promotion);
+        order.setPhanTramGiam(promotion == null ? BigDecimal.ZERO : promotion.getPhanTramGiam());
         for (OrderItem item : items) {
             item.getId().setMaDon(maDon);
             order.addItem(item);

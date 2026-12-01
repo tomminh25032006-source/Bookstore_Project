@@ -66,34 +66,22 @@ export default function CreateInvoicePage() {
   const navigate = useNavigate();
   const preview = useInvoicePreview(maDon);
   const createInvoice = useCreateInvoice();
-  const [tienKhachDua, setTienKhachDua] = useState('');
   const [error, setError] = useState('');
 
   const tongTien = preview.data?.tongTien ?? 0;
-  const given = Number(tienKhachDua) || 0;
-  const change = given - tongTien;
-  // Đơn chuyển khoản đã nhận tiền: không nhập tiền khách đưa, tiền thối = 0
   const isTransfer = preview.data?.phuongThucTT === 'BANK_TRANSFER';
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!isTransfer && given < tongTien) {
-      setError('Tiền khách đưa phải lớn hơn hoặc bằng tổng tiền');
-      return;
-    }
     try {
-      const invoice = await createInvoice.mutateAsync({ maDon, tienKhachDua: isTransfer ? undefined : given });
+      const invoice = await createInvoice.mutateAsync(maDon);
       toast.success(`Đã lập hóa đơn ${invoice.maHoaDon}`);
       navigate(`/staff/invoices/${invoice.maHoaDon}?print=1`, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     }
   };
-
-  // Gợi ý mệnh giá tròn để nhập nhanh
-  const quickAmounts = [tongTien, Math.ceil(tongTien / 50000) * 50000, Math.ceil(tongTien / 100000) * 100000, Math.ceil(tongTien / 500000) * 500000]
-    .filter((v, i, arr) => v > 0 && arr.indexOf(v) === i);
 
   return (
     <>
@@ -133,44 +121,21 @@ export default function CreateInvoicePage() {
             </div>
             {isTransfer ? (
               <div className="alert alert--success">
-                Khách đã chuyển khoản đủ {formatCurrency(tongTien)}. Hóa đơn ghi tiền khách đưa = tổng tiền, tiền thối 0đ.
+                Khách đã chuyển khoản đủ {formatCurrency(tongTien)}. Lập hóa đơn để lưu trữ và in kẹp theo gói hàng.
               </div>
             ) : (
-            <>
-            <div className="field">
-              <label className="field__label" htmlFor="given">
-                Tiền khách đưa cho nhân viên giao hàng (VNĐ)
-              </label>
-              <input
-                id="given"
-                type="number"
-                min={0}
-                step={1000}
-                className="input"
-                value={tienKhachDua}
-                onChange={(e) => setTienKhachDua(e.target.value)}
-                autoFocus
-                required
-              />
-              <div className="chips" style={{ marginTop: 8 }}>
-                {quickAmounts.map((v) => (
-                  <button key={v} type="button" className="chip" onClick={() => setTienKhachDua(String(v))}>
-                    {formatCurrency(v)}
-                  </button>
-                ))}
+              <div className="alert alert--info">
+                Đơn thanh toán khi nhận hàng (COD): xác nhận đã giao sách thành công và thu đủ{' '}
+                <strong>{formatCurrency(tongTien)}</strong> từ khách hàng để lập hóa đơn chốt doanh thu.
               </div>
-            </div>
-            <div className="summary__row summary__row--total">
-              <span>Tiền thối lại</span>
-              <span style={{ color: change < 0 ? 'var(--color-danger)' : 'var(--color-success)' }}>
-                {tienKhachDua ? formatCurrency(change) : '—'}
-              </span>
-            </div>
-            </>
             )}
             {error && <div className="alert alert--error">{error}</div>}
             <button type="submit" className="btn btn--primary btn--lg" disabled={createInvoice.isPending}>
-              {createInvoice.isPending ? 'Đang lập hóa đơn…' : 'Lưu & in hóa đơn'}
+              {createInvoice.isPending
+                ? 'Đang lập hóa đơn…'
+                : isTransfer
+                  ? 'Lưu & in hóa đơn'
+                  : 'Xác nhận đã thu COD & lập hóa đơn'}
             </button>
           </form>
         )
