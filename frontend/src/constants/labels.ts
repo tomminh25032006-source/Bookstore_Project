@@ -88,12 +88,15 @@ export const PROFILE_BY_ROLE: Record<Role, string> = {
   CUSTOMER: '/account',
 };
 
-/** Tài khoản nhận chuyển khoản (minh họa cho đồ án – không phải tài khoản thật). */
+/**
+ * Tài khoản nhận chuyển khoản – tài khoản THẬT của thành viên nhóm, tiền quét QR sẽ vào tài khoản này.
+ * bankId là mã ngân hàng theo VietQR (VietinBank = ICB).
+ */
 export const BANK_INFO = {
-  bankId: 'VCB',
-  bankName: 'Vietcombank',
-  accountNo: '1234567890',
-  accountName: 'NHA SACH SELLING BOOK',
+  bankId: 'ICB',
+  bankName: 'VietinBank',
+  accountNo: '104601250306',
+  accountName: 'LE DANG HOANG MINH',
 };
 
 export const STORE_NAME = 'Nhà sách Selling Book';

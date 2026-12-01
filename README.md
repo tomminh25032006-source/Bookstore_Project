@@ -93,7 +93,7 @@ java -jar target/bookstore.jar     # mở http://localhost:8080
 
 Dữ liệu mẫu: 12 đầu sách có ảnh bìa thật, mã `KM10` (còn hạn), `KM20` (hết hạn), `KM15`; đơn DH001–DH002 (COD) đã duyệt và có hóa đơn, DH003 chờ duyệt (đặt 10 cuốn Clean Code nhưng tồn 5 → demo "Không đủ hàng"), DH004 đã hủy, **DH005 chuyển khoản chưa nhận tiền** (demo "Xác nhận đã nhận tiền" rồi mới duyệt).
 
-Tài khoản ngân hàng trên mã QR chuyển khoản là **tài khoản minh họa** (`constants/labels.ts → BANK_INFO`), không tích hợp cổng thanh toán thật.
+Mã QR chuyển khoản dùng **tài khoản ngân hàng thật** của thành viên nhóm (`constants/labels.ts → BANK_INFO`): quét mã và chuyển là tiền vào tài khoản đó thật. Hệ thống không tích hợp cổng thanh toán, nhân viên tự đối chiếu rồi bấm **Xác nhận đã nhận tiền**. Khi chạy thử, đừng chuyển tiền thật.
 
 ## Tài liệu thiết kế
 | File | Nội dung |

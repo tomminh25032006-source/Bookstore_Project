@@ -70,7 +70,7 @@ export function DeliveryPaymentCard({
   );
 }
 
-/** Hướng dẫn chuyển khoản + mã VietQR (ảnh tạo bởi img.vietqr.io, tài khoản minh họa). */
+/** Hướng dẫn chuyển khoản + mã VietQR (ảnh tạo bởi img.vietqr.io, tài khoản trong BANK_INFO). */
 export function BankTransferBox({
   maDon,
   amount,
@@ -143,9 +143,6 @@ export function BankTransferBox({
             <strong>{maDon}</strong>
           </dd>
         </dl>
-        <p className="muted small" style={{ margin: 0 }}>
-          (Tài khoản minh họa cho đồ án.)
-        </p>
       </div>
     </section>
   );
