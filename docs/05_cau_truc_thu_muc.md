@@ -115,7 +115,7 @@ Bookstore_Project/
 │           │           MyOrderInvoicePage, AccountPage (hồ sơ · sổ địa chỉ · đổi mật khẩu)
 │           ├── account/ ProfileSettingsPage (hồ sơ của Nhân viên / Admin)
 │           ├── staff/  DashboardPage, OrderManagePage, OrderDetailPage, CreateInvoicePage, InvoiceListPage,
-│           │           InvoiceDetailPage, BookManagePage, PromotionManagePage, ReportPage
+│           │           InvoiceDetailPage, BookManagePage, PromotionManagePage
 │           ├── admin/  AdminDashboardPage, UserManagePage, AuditLogPage
 │           └── errors/ ErrorPages (404, 403)
 │
