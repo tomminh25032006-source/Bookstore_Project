@@ -193,6 +193,8 @@ export interface OrderSummary {
   maHoaDon?: string | null;
   phuongThucTT: PaymentMethod;
   trangThaiTT: PaymentStatus;
+  /** Lý do hủy (chỉ có khi đơn đã hủy). */
+  lyDoHuy?: string | null;
 }
 
 export interface DeliveryInfo {
@@ -217,6 +219,8 @@ export interface OrderDetail {
   ghiChu?: string | null;
   phuongThucTT: PaymentMethod;
   trangThaiTT: PaymentStatus;
+  /** Lý do hủy (chỉ có khi đơn đã hủy). */
+  lyDoHuy?: string | null;
 }
 
 /** Gửi maDC (địa chỉ trong sổ) HOẶC giaoHang (địa chỉ nhập mới). */

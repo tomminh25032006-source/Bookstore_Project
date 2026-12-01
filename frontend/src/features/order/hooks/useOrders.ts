@@ -42,7 +42,10 @@ export function useCreateOrder() {
 
 export function useCancelMyOrder() {
   const invalidate = useInvalidateOrderData();
-  return useMutation({ mutationFn: (maDon: string) => orderApi.cancelMine(maDon), onSuccess: invalidate });
+  return useMutation({
+    mutationFn: ({ maDon, lyDo }: { maDon: string; lyDo: string }) => orderApi.cancelMine(maDon, lyDo),
+    onSuccess: invalidate,
+  });
 }
 
 // ----- Nhân viên bán hàng -----
@@ -89,5 +92,8 @@ export function useDeliveryFailed() {
 
 export function useCancelOrder() {
   const invalidate = useInvalidateOrderData();
-  return useMutation({ mutationFn: (maDon: string) => orderApi.cancel(maDon), onSettled: invalidate });
+  return useMutation({
+    mutationFn: ({ maDon, lyDo }: { maDon: string; lyDo: string }) => orderApi.cancel(maDon, lyDo),
+    onSettled: invalidate,
+  });
 }
