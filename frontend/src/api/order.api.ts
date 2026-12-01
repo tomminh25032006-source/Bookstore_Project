@@ -11,6 +11,8 @@ export const orderApi = {
 
   getMine: (maDon: string) => request<OrderDetail>({ url: `/orders/my/${maDon}` }),
 
+  getMyInvoice: (maDon: string) => request<import('@/types').InvoiceDetail>({ url: `/orders/my/${maDon}/invoice` }),
+
   cancelMine: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/orders/my/${maDon}/cancel` }),
 
   // ----- Nhân viên bán hàng -----
@@ -25,4 +27,7 @@ export const orderApi = {
 
   confirmPayment: (maDon: string) =>
     request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/confirm-payment` }),
+
+  confirmRefund: (maDon: string) =>
+    request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/confirm-refund` }),
 };

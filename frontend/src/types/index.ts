@@ -5,7 +5,7 @@ export type AccountStatus = 'ACTIVE' | 'LOCKED';
 export type OrderStatus = 'PENDING' | 'APPROVED' | 'CANCELLED';
 export type ReportGroupBy = 'DAY' | 'MONTH';
 export type PaymentMethod = 'COD' | 'BANK_TRANSFER';
-export type PaymentStatus = 'UNPAID' | 'PAID';
+export type PaymentStatus = 'UNPAID' | 'PAID' | 'PENDING_REFUND' | 'REFUNDED';
 export type AuditAction =
   | 'LOGIN_SUCCESS'
   | 'LOGIN_FAILED'
@@ -23,6 +23,7 @@ export type AuditAction =
   | 'ORDER_APPROVE'
   | 'ORDER_CANCEL'
   | 'PAYMENT_CONFIRM'
+  | 'PAYMENT_REFUND'
   | 'INVOICE_CREATE'
   | 'BOOK_CREATE'
   | 'BOOK_UPDATE'
@@ -260,9 +261,8 @@ export interface Invoice {
   maHoaDon: string;
   maDon: string;
   tenDangNhap: string;
+  nguoiLap?: string | null;
   tongTien: number;
-  tienKhachDua: number;
-  tienThoi: number;
   ngayLap: string;
   phuongThucTT: PaymentMethod;
 }
@@ -270,9 +270,8 @@ export interface Invoice {
 export interface InvoiceDetail {
   maHoaDon: string;
   ngayLap: string;
+  nguoiLap?: string | null;
   tongTien: number;
-  tienKhachDua: number;
-  tienThoi: number;
   order: OrderDetail;
 }
 

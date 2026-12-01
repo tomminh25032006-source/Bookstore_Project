@@ -15,6 +15,7 @@ export default function OrderDetailPage() {
   const shortages = order?.trangThai === 'PENDING' ? order.items.filter((i) => (i.soLuongTon ?? 0) < i.soLuong) : [];
   const waitingTransfer =
     order?.phuongThucTT === 'BANK_TRANSFER' && order.trangThaiTT === 'UNPAID' && order.trangThai !== 'CANCELLED';
+  const needsRefund = order?.trangThai === 'CANCELLED' && order.trangThaiTT === 'PENDING_REFUND';
 
   return (
     <>
@@ -37,6 +38,15 @@ export default function OrderDetailPage() {
                 <span>
                   Đơn chuyển khoản: kiểm tra sao kê ngân hàng có giao dịch nội dung <strong>{order.maDon}</strong>, số tiền
                   đúng tổng thanh toán, rồi bấm “Xác nhận đã nhận tiền” trước khi duyệt.
+                </span>
+              </div>
+            )}
+            {needsRefund && (
+              <div className="alert alert--error">
+                <Icon name="alert" size={18} />
+                <span>
+                  Đơn hàng đã hủy sau khi nhận tiền chuyển khoản. Vui lòng chuyển khoản hoàn lại đủ cho khách rồi bấm
+                  “Xác nhận đã hoàn tiền”.
                 </span>
               </div>
             )}

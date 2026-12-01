@@ -91,10 +91,9 @@ export default function InvoiceListPage() {
                     <th>Số HĐ</th>
                     <th>Mã đơn</th>
                     <th>Khách hàng</th>
+                    <th>Người lập</th>
                     <th>Ngày lập</th>
                     <th className="text-right">Tổng tiền</th>
-                    <th className="text-right">Khách đưa</th>
-                    <th className="text-right">Tiền thối</th>
                     <th />
                   </tr>
                 </thead>
@@ -108,10 +107,9 @@ export default function InvoiceListPage() {
                         <Link to={`/staff/orders/${i.maDon}`}>{i.maDon}</Link>
                       </td>
                       <td>{i.tenDangNhap}</td>
+                      <td>{i.nguoiLap || '—'}</td>
                       <td>{formatDateTime(i.ngayLap)}</td>
                       <td className="text-right nowrap">{formatCurrency(i.tongTien)}</td>
-                      <td className="text-right nowrap">{formatCurrency(i.tienKhachDua)}</td>
-                      <td className="text-right nowrap">{formatCurrency(i.tienThoi)}</td>
                       <td className="text-right">
                         <Link to={`/staff/invoices/${i.maHoaDon}`} className="btn btn--ghost btn--sm">
                           Xem / In
@@ -122,9 +120,9 @@ export default function InvoiceListPage() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={4}>Cộng trang này</td>
+                    <td colSpan={5}>Cộng trang này</td>
                     <td className="text-right nowrap">{formatCurrency(total)}</td>
-                    <td colSpan={3} />
+                    <td />
                   </tr>
                 </tfoot>
               </table>

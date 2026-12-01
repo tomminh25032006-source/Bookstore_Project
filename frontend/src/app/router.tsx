@@ -15,6 +15,7 @@ import CartPage from '@/pages/shop/CartPage';
 import CheckoutPage from '@/pages/shop/CheckoutPage';
 import HomePage from '@/pages/shop/HomePage';
 import MyOrderDetailPage from '@/pages/shop/MyOrderDetailPage';
+import MyOrderInvoicePage from '@/pages/shop/MyOrderInvoicePage';
 import MyOrdersPage from '@/pages/shop/MyOrdersPage';
 import AccountPage from '@/pages/shop/AccountPage';
 
@@ -81,6 +82,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole roles={['CUSTOMER']}>
             <MyOrderDetailPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'my-orders/:maDon/invoice',
+        element: (
+          <RequireRole roles={['CUSTOMER']}>
+            <MyOrderInvoicePage />
           </RequireRole>
         ),
       },

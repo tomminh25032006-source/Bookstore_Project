@@ -26,6 +26,15 @@ export function useMyOrder(maDon: string) {
   return useQuery({ queryKey: queryKeys.myOrder(maDon), queryFn: () => orderApi.getMine(maDon), enabled: !!maDon });
 }
 
+export function useMyOrderInvoice(maDon: string) {
+  return useQuery({
+    queryKey: queryKeys.myOrderInvoice(maDon),
+    queryFn: () => orderApi.getMyInvoice(maDon),
+    enabled: !!maDon,
+    retry: false,
+  });
+}
+
 export function useCreateOrder() {
   const invalidate = useInvalidateOrderData();
   return useMutation({ mutationFn: (data: CreateOrderRequest) => orderApi.create(data), onSuccess: invalidate });
@@ -58,6 +67,11 @@ export function useApproveOrder() {
 export function useConfirmPayment() {
   const invalidate = useInvalidateOrderData();
   return useMutation({ mutationFn: (maDon: string) => orderApi.confirmPayment(maDon), onSettled: invalidate });
+}
+
+export function useConfirmRefund() {
+  const invalidate = useInvalidateOrderData();
+  return useMutation({ mutationFn: (maDon: string) => orderApi.confirmRefund(maDon), onSettled: invalidate });
 }
 
 export function useCancelOrder() {

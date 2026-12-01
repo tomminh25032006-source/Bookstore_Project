@@ -3,11 +3,18 @@ import { Icon } from '@/components/ui/Icon';
 import type { DeliveryInfo, OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
 import { formatCurrency } from '@/utils/format';
 
+const PAYMENT_BADGE_CLASS: Record<PaymentStatus, string> = {
+  UNPAID: 'badge--warning',
+  PAID: 'badge--success',
+  PENDING_REFUND: 'badge--danger',
+  REFUNDED: 'badge--info',
+};
+
 export function PaymentBadge({ method, status }: { method: PaymentMethod; status: PaymentStatus }) {
   return (
     <span className="payment-badge">
       <span className="small">{method === 'COD' ? 'COD' : 'Chuyển khoản'}</span>
-      <span className={`badge ${status === 'PAID' ? 'badge--success' : 'badge--warning'}`}>
+      <span className={`badge ${PAYMENT_BADGE_CLASS[status]}`}>
         {PAYMENT_STATUS_LABEL[status]}
       </span>
     </span>
@@ -55,7 +62,7 @@ export function DeliveryPaymentCard({
           <Icon name="wallet" size={18} /> Thanh toán
         </h3>
         <p style={{ margin: 0 }}>{PAYMENT_METHOD_LABEL[method]}</p>
-        <span className={`badge ${status === 'PAID' ? 'badge--success' : 'badge--warning'}`} style={{ marginTop: 6 }}>
+        <span className={`badge ${PAYMENT_BADGE_CLASS[status]}`} style={{ marginTop: 6 }}>
           {PAYMENT_STATUS_LABEL[status]}
         </span>
       </div>
@@ -75,6 +82,24 @@ export function BankTransferBox({
   trangThai: OrderStatus;
   status: PaymentStatus;
 }) {
+  if (status === 'PENDING_REFUND') {
+    return (
+      <div className="alert alert--warning">
+        <Icon name="alert" size={18} />
+        <span>
+          Đơn hàng đã bị hủy. Nhà sách đang xử lý hoàn tiền chuyển khoản {formatCurrency(amount)} về tài khoản của bạn.
+        </span>
+      </div>
+    );
+  }
+  if (status === 'REFUNDED') {
+    return (
+      <div className="alert alert--info">
+        <Icon name="check" size={18} />
+        <span>Nhà sách đã hoàn lại tiền chuyển khoản {formatCurrency(amount)} cho đơn hàng này.</span>
+      </div>
+    );
+  }
   if (trangThai === 'CANCELLED') return null;
   if (status === 'PAID') {
     return (

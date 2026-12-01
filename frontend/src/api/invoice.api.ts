@@ -5,9 +5,8 @@ import { request } from './axiosClient';
 export const invoiceApi = {
   preview: (maDon: string) => request<InvoicePreview>({ url: '/staff/invoices/preview', params: { maDon } }),
 
-  /** tienKhachDua bỏ trống với đơn chuyển khoản */
-  create: (maDon: string, tienKhachDua?: number) =>
-    request<InvoiceDetail>({ method: 'POST', url: '/staff/invoices', data: { maDon, tienKhachDua } }),
+  create: (maDon: string) =>
+    request<InvoiceDetail>({ method: 'POST', url: '/staff/invoices', data: { maDon } }),
 
   search: (filter: InvoiceFilter) =>
     request<Page<Invoice>>({ url: '/staff/invoices', params: cleanParams(filter) }),

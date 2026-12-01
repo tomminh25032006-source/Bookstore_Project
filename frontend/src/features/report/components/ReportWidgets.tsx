@@ -63,7 +63,7 @@ export function TopBooksTable({ data }: { data: TopBook[] }) {
             <th>#</th>
             <th>Sách</th>
             <th>Đã bán</th>
-            <th className="text-right">Doanh số</th>
+            <th className="text-right">Giá trị bán (trước CK)</th>
           </tr>
         </thead>
         <tbody>

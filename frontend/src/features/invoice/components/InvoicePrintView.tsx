@@ -20,13 +20,14 @@ export function InvoicePrintView({ invoice }: { invoice: InvoiceDetail }) {
           </span>
           <span>Ngày lập: {formatDateTime(invoice.ngayLap)}</span>
           <span>Mã đơn: {order.maDon}</span>
-          <span>Tài khoản: {order.tenDangNhap}</span>
+          <span>Khách hàng: {order.tenDangNhap}</span>
+          <span>Nhân viên lập: {invoice.nguoiLap || '—'}</span>
+          <span>Thanh toán: {PAYMENT_METHOD_LABEL[order.phuongThucTT]}</span>
           {order.giaoHang && (
             <>
-              <span>
+              <span style={{ gridColumn: '1 / -1' }}>
                 Người nhận: {order.giaoHang.tenNguoiNhan} – {order.giaoHang.soDienThoai}
               </span>
-              <span>Thanh toán: {PAYMENT_METHOD_LABEL[order.phuongThucTT]}</span>
               <span style={{ gridColumn: '1 / -1' }}>Giao đến: {order.giaoHang.diaChi}</span>
             </>
           )}
@@ -65,14 +66,6 @@ export function InvoicePrintView({ invoice }: { invoice: InvoiceDetail }) {
           <div className="invoice-paper__grand">
             <span>TỔNG THANH TOÁN</span>
             <span>{formatCurrency(invoice.tongTien)}</span>
-          </div>
-          <div>
-            <span>Tiền khách đưa</span>
-            <span>{formatCurrency(invoice.tienKhachDua)}</span>
-          </div>
-          <div>
-            <span>Tiền thối lại</span>
-            <span>{formatCurrency(invoice.tienThoi)}</span>
           </div>
         </div>
         <p className="invoice-paper__thanks">Cảm ơn quý khách và hẹn gặp lại!</p>

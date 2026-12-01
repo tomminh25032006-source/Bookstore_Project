@@ -31,8 +31,7 @@ export function useInvoicePreview(maDon: string) {
 export function useCreateInvoice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ maDon, tienKhachDua }: { maDon: string; tienKhachDua?: number }) =>
-      invoiceApi.create(maDon, tienKhachDua),
+    mutationFn: (maDon: string) => invoiceApi.create(maDon),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['invoices'] });
       qc.invalidateQueries({ queryKey: ['orders'] });

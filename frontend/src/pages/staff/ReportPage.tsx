@@ -26,7 +26,10 @@ export default function ReportPage() {
 
   return (
     <>
-      <PageHeader title="Thống kê – báo cáo" subtitle="Doanh thu tính trên hóa đơn; sách bán chạy tính trên đơn đã duyệt" />
+      <PageHeader
+        title="Thống kê – báo cáo"
+        subtitle="Doanh thu và sách bán chạy đều tính trên các đơn đã lập hóa đơn trong khoảng thời gian chọn"
+      />
       <div className="toolbar">
         <div className="field">
           <label className="field__label" htmlFor="r-from">
