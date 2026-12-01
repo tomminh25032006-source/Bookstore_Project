@@ -135,11 +135,27 @@ class ApiSmokeTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ORDER_STATUS_CONFLICT"));
 
-        // Lập hóa đơn COD (xác nhận đã thu đủ tiền mặt)
+        // Đã duyệt nhưng chưa bàn giao vận chuyển thì chưa lập hóa đơn được
+        call(post("/api/staff/invoices"), nv, "{\"maDon\":\"" + maDon + "\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ORDER_STATUS_CONFLICT"));
+
+        // Bàn giao vận chuyển -> Đang giao
+        call(patch("/api/staff/orders/" + maDon + "/ship"), nv, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.trangThai").value("SHIPPING"));
+
+        // Đang giao thì không hủy trực tiếp được
+        call(patch("/api/staff/orders/" + maDon + "/cancel"), nv, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ORDER_STATUS_CONFLICT"));
+
+        // Giao thành công: lập hóa đơn COD (thu đủ tiền mặt) -> Hoàn thành
         JsonNode invoice = body(call(post("/api/staff/invoices"), nv,
                 "{\"maDon\":\"" + maDon + "\"}").andExpect(status().isCreated()));
         assertThat(invoice.at("/data/tongTien").decimalValue()).isEqualByComparingTo("241200");
         assertThat(invoice.at("/data/nguoiLap").asText()).isEqualTo("nv01");
+        assertThat(invoice.at("/data/order/trangThai").asText()).isEqualTo("COMPLETED");
         assertThat(invoice.at("/data/order/trangThaiTT").asText()).isEqualTo("PAID");
         String maHoaDon = invoice.at("/data/maHoaDon").asText();
 
@@ -163,10 +179,10 @@ class ApiSmokeTest {
                 "{\"maKM\":\"KM10\",\"phanTramGiam\":10,\"ngayHetHan\":\"" + LocalDate.now().plusMonths(1) + "\"}")
                 .andExpect(status().isOk());
 
-        // Đơn đã có hóa đơn không hủy được
+        // Đơn đã hoàn thành không hủy được
         call(patch("/api/staff/orders/" + maDon + "/cancel"), nv, null)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("ORDER_HAS_INVOICE"));
+                .andExpect(jsonPath("$.code").value("ORDER_STATUS_CONFLICT"));
 
         // Tra cứu hóa đơn theo ngày hôm nay + xem chi tiết để in
         call(get("/api/staff/invoices").param("from", LocalDate.now().toString())
@@ -223,15 +239,18 @@ class ApiSmokeTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.trangThaiTT").value("PAID"));
 
-        // Đã nhận tiền thì người mua không tự hủy được nữa
+        call(patch("/api/staff/orders/" + maDon + "/approve"), nv, null).andExpect(status().isOk());
+
+        // Đã duyệt thì người mua không tự hủy được nữa (phải liên hệ nhà sách)
         call(patch("/api/orders/my/" + maDon + "/cancel"), khach, null)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("PAYMENT_CONFLICT"));
+                .andExpect(jsonPath("$.code").value("ORDER_STATUS_CONFLICT"));
 
-        call(patch("/api/staff/orders/" + maDon + "/approve"), nv, null).andExpect(status().isOk());
+        call(patch("/api/staff/orders/" + maDon + "/ship"), nv, null).andExpect(status().isOk());
 
         call(post("/api/staff/invoices"), nv, "{\"maDon\":\"" + maDon + "\"}")
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.order.trangThai").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.tongTien").value(79000))
                 .andExpect(jsonPath("$.data.nguoiLap").value("nv01"))
                 .andExpect(jsonPath("$.data.order.ghiChu").value("Gọi trước khi giao"));
@@ -252,6 +271,49 @@ class ApiSmokeTest {
         call(get("/api/admin/logs").param("hanhDong", "PAYMENT_REFUND").param("keyword", maDonHuy), login("admin"), null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].maDoiTuong").value(maDonHuy));
+
+        // Người mua tự hủy đơn chờ duyệt đã xác nhận tiền -> Chờ hoàn tiền
+        String maDonKhachHuy = datDonChuyenKhoan(khach, maDC);
+        call(patch("/api/staff/orders/" + maDonKhachHuy + "/confirm-payment"), nv, null).andExpect(status().isOk());
+        call(patch("/api/orders/my/" + maDonKhachHuy + "/cancel"), khach, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.trangThai").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.trangThaiTT").value("PENDING_REFUND"));
+
+        // Khách chuyển tiền rồi tự hủy trước khi NV xác nhận -> NV xác nhận tiền -> Chờ hoàn tiền
+        String maDonTreo = datDonChuyenKhoan(khach, maDC);
+        call(patch("/api/orders/my/" + maDonTreo + "/cancel"), khach, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.trangThaiTT").value("UNPAID"));
+        call(patch("/api/staff/orders/" + maDonTreo + "/confirm-payment"), nv, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.trangThai").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.trangThaiTT").value("PENDING_REFUND"));
+
+        // Giao thất bại đơn chuyển khoản đã trả -> Đã hủy, Chờ hoàn tiền, có nhật ký
+        String maDonThatBai = datDonChuyenKhoan(khach, maDC);
+        call(patch("/api/staff/orders/" + maDonThatBai + "/confirm-payment"), nv, null).andExpect(status().isOk());
+        call(patch("/api/staff/orders/" + maDonThatBai + "/approve"), nv, null).andExpect(status().isOk());
+        call(patch("/api/staff/orders/" + maDonThatBai + "/delivery-failed"), nv, "{\"lyDo\":\"Khách từ chối nhận\"}")
+                .andExpect(status().isConflict());
+        call(patch("/api/staff/orders/" + maDonThatBai + "/ship"), nv, null).andExpect(status().isOk());
+        call(patch("/api/staff/orders/" + maDonThatBai + "/delivery-failed"), nv, "{\"lyDo\":\"\"}")
+                .andExpect(status().isBadRequest());
+        call(patch("/api/staff/orders/" + maDonThatBai + "/delivery-failed"), nv, "{\"lyDo\":\"Khách từ chối nhận\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.trangThai").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.trangThaiTT").value("PENDING_REFUND"));
+        call(get("/api/admin/logs").param("hanhDong", "ORDER_DELIVERY_FAILED").param("keyword", maDonThatBai),
+                login("admin"), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].maDoiTuong").value(maDonThatBai));
+    }
+
+    private String datDonChuyenKhoan(String khach, String maDC) throws Exception {
+        return body(call(post("/api/orders"), khach,
+                "{\"items\":[{\"maSach\":\"S002\",\"soLuong\":1}],\"maDC\":\"" + maDC
+                        + "\",\"phuongThucTT\":\"BANK_TRANSFER\"}")
+                .andExpect(status().isCreated())).at("/data/maDon").asText();
     }
 
     @Test

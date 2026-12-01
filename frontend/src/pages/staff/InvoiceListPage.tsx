@@ -5,11 +5,13 @@ import { EmptyState, QueryState } from '@/components/ui/Feedback';
 import { Pagination } from '@/components/ui/Pagination';
 import { useInvoices } from '@/features/invoice/hooks/useInvoices';
 import { useDebounce } from '@/hooks/useDebounce';
-import { firstDayOfMonth, formatCurrency, formatDateTime, today } from '@/utils/format';
+import { formatCurrency, formatDateTime } from '@/utils/format';
 
 export default function InvoiceListPage() {
-  const [from, setFrom] = useState(firstDayOfMonth());
-  const [to, setTo] = useState(today());
+  // Mặc định hiện hóa đơn mọi ngày; chọn ngày khi cần lọc
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const filteringByDate = !!from || !!to;
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(0);
   const debouncedKeyword = useDebounce(keyword);
@@ -20,13 +22,8 @@ export default function InvoiceListPage() {
   return (
     <>
       <PageHeader
-        title="Tra cứu hóa đơn"
-        subtitle="Xem lại hóa đơn bán hàng theo khoảng thời gian tùy chọn"
-        actions={
-          <Link to="/staff/invoices/new" className="btn btn--primary">
-            + Lập hóa đơn
-          </Link>
-        }
+        title="Danh sách hóa đơn"
+        subtitle="Hóa đơn được lập khi đơn hàng giao thành công"
       />
       <div className="toolbar">
         <div className="field">
@@ -67,22 +64,27 @@ export default function InvoiceListPage() {
           </label>
           <input id="i-kw" className="input" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
         </div>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={() => {
-            setFrom('');
-            setTo('');
-            setPage(0);
-          }}
-        >
-          Xem tất cả thời gian
-        </button>
+        {filteringByDate && (
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              setFrom('');
+              setTo('');
+              setPage(0);
+            }}
+          >
+            Bỏ lọc ngày
+          </button>
+        )}
       </div>
       <section className="card card--flush">
         <QueryState isLoading={isLoading} error={error}>
           {data?.items.length === 0 ? (
-            <EmptyState icon="receipt" title="Không có hóa đơn trong khoảng thời gian này" />
+            <EmptyState
+              icon="receipt"
+              title={filteringByDate || keyword ? 'Không có hóa đơn phù hợp' : 'Chưa có hóa đơn nào'}
+            />
           ) : (
             <div className="table-wrap">
               <table className="table">

@@ -9,10 +9,10 @@ import { useStaffOrders } from '@/features/order/hooks/useOrders';
 import { toast } from '@/stores/toastStore';
 import { formatCurrency, formatDateTime } from '@/utils/format';
 
-/** Chọn đơn đã duyệt chưa có hóa đơn (khi vào trang không kèm ?maDon=). */
+/** Chọn đơn đang giao chưa có hóa đơn (khi vào trang không kèm ?maDon=). */
 function PickOrder() {
   const { data, isLoading, error } = useStaffOrders({
-    trangThai: 'APPROVED',
+    trangThai: 'SHIPPING',
     chuaCoHoaDon: true,
     page: 0,
     size: 20,
@@ -22,7 +22,7 @@ function PickOrder() {
     <section className="card card--flush">
       <QueryState isLoading={isLoading} error={error}>
         {data?.items.length === 0 ? (
-          <EmptyState icon="receipt" title="Không có đơn đã duyệt nào chờ lập hóa đơn" />
+          <EmptyState icon="receipt" title="Không có đơn đang giao nào chờ xác nhận giao thành công" />
         ) : (
           <div className="table-wrap">
             <table className="table">
@@ -46,7 +46,7 @@ function PickOrder() {
                     <td className="text-right nowrap">{formatCurrency(o.tongTien)}</td>
                     <td className="text-right">
                       <Link to={`/staff/invoices/new?maDon=${o.maDon}`} className="btn btn--primary btn--sm">
-                        Lập hóa đơn
+                        Giao thành công
                       </Link>
                     </td>
                   </tr>
@@ -86,8 +86,8 @@ export default function CreateInvoicePage() {
   return (
     <>
       <PageHeader
-        title="Lập hóa đơn bán hàng"
-        subtitle={maDon ? `Đơn hàng ${maDon}` : 'Chọn đơn hàng đã duyệt để lập hóa đơn'}
+        title="Xác nhận giao thành công & lập hóa đơn"
+        subtitle={maDon ? `Đơn hàng ${maDon}` : 'Chọn đơn đang giao đã được giao thành công'}
         actions={<Link to="/staff/orders">← Quản lý đơn</Link>}
       />
       {!maDon ? (
@@ -121,12 +121,14 @@ export default function CreateInvoicePage() {
             </div>
             {isTransfer ? (
               <div className="alert alert--success">
-                Khách đã chuyển khoản đủ {formatCurrency(tongTien)}. Lập hóa đơn để lưu trữ và in kẹp theo gói hàng.
+                Khách đã chuyển khoản đủ {formatCurrency(tongTien)} trước đó. Xác nhận sách đã giao tới khách để lập
+                hóa đơn, đơn chuyển sang Hoàn thành.
               </div>
             ) : (
               <div className="alert alert--info">
                 Đơn thanh toán khi nhận hàng (COD): xác nhận đã giao sách thành công và thu đủ{' '}
-                <strong>{formatCurrency(tongTien)}</strong> từ khách hàng để lập hóa đơn chốt doanh thu.
+                <strong>{formatCurrency(tongTien)}</strong> từ khách hàng để lập hóa đơn chốt doanh thu, đơn chuyển sang
+                Hoàn thành.
               </div>
             )}
             {error && <div className="alert alert--error">{error}</div>}
@@ -134,8 +136,8 @@ export default function CreateInvoicePage() {
               {createInvoice.isPending
                 ? 'Đang lập hóa đơn…'
                 : isTransfer
-                  ? 'Lưu & in hóa đơn'
-                  : 'Xác nhận đã thu COD & lập hóa đơn'}
+                  ? 'Xác nhận đã giao & lập hóa đơn'
+                  : 'Xác nhận đã giao, thu COD & lập hóa đơn'}
             </button>
           </form>
         )

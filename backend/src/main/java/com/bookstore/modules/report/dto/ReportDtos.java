@@ -9,7 +9,8 @@ public final class ReportDtos {
     }
 
     public record SummaryDto(LocalDate from, LocalDate to, BigDecimal doanhThu, long soHoaDon,
-                             long donChoDuyet, long donDaDuyet, long donDaHuy) {
+                             long donChoDuyet, long donDaDuyet, long donDangGiao, long donHoanThanh,
+                             long donDaHuy) {
     }
 
     /** ky: "yyyy-MM-dd" khi nhóm theo ngày, "yyyy-MM" khi nhóm theo tháng. */

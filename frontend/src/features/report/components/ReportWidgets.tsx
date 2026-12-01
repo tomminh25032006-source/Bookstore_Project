@@ -7,11 +7,13 @@ const compactMoney = (v: number) =>
   v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : String(v);
 
 export function KpiCards({ summary }: { summary: ReportSummary }) {
+  // Đơn đặt trong kỳ ở mọi trạng thái
+  const tongSoDon =
+    summary.donChoDuyet + summary.donDaDuyet + summary.donDangGiao + summary.donHoanThanh + summary.donDaHuy;
   const cards = [
     { label: 'Doanh thu', value: formatCurrency(summary.doanhThu), accent: true },
-    { label: 'Số hóa đơn', value: summary.soHoaDon },
-    { label: 'Đơn chờ duyệt', value: summary.donChoDuyet },
-    { label: 'Đơn đã duyệt', value: summary.donDaDuyet },
+    { label: 'Tổng số đơn', value: tongSoDon },
+    { label: 'Đơn hoàn thành', value: summary.donHoanThanh },
     { label: 'Đơn đã hủy', value: summary.donDaHuy },
   ];
   return (

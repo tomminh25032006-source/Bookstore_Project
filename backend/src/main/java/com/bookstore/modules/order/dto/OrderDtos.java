@@ -46,6 +46,13 @@ public final class OrderDtos {
     ) {
     }
 
+    /** Giao thất bại: lý do (khách từ chối nhận, không liên lạc được...) ghi vào nhật ký. */
+    public record DeliveryFailedRequest(
+            @NotBlank(message = "Vui lòng nhập lý do giao thất bại")
+            @Size(max = 200, message = "Lý do tối đa 200 ký tự") String lyDo
+    ) {
+    }
+
     /** maTK != null: chỉ lấy đơn của người mua đó. */
     public record OrderFilter(String maTK, OrderStatus trangThai, String keyword, LocalDate from, LocalDate to,
                               Boolean chuaCoHoaDon, PaymentMethod phuongThucTT, PaymentStatus trangThaiTT) {

@@ -1,8 +1,9 @@
 -- =======================================================
 -- 04. TRIGGER CẬP NHẬT TỒN KHO
--- Chờ duyệt -> Đã duyệt : trừ kho (báo lỗi 'Không đủ hàng' nếu thiếu)
--- Đã duyệt  -> Đã hủy   : hoàn kho
--- Chờ duyệt -> Đã hủy   : chưa trừ kho nên không đổi
+-- Chờ duyệt -> Đã duyệt            : trừ kho (báo lỗi 'Không đủ hàng' nếu thiếu)
+-- Đã duyệt / Đang giao -> Đã hủy    : hoàn kho (hủy khi đóng gói hoặc giao thất bại)
+-- Chờ duyệt -> Đã hủy               : chưa trừ kho nên không đổi
+-- Đã duyệt -> Đang giao -> Hoàn thành: không đổi kho
 -- Backend KHÔNG tự cộng/trừ SoLuongTon, chỉ đổi DON_HANG.TrangThai.
 -- =======================================================
 USE SellingBookManagement;
@@ -28,13 +29,13 @@ BEGIN
     WHERE d.TrangThai = N'Chờ duyệt' AND i.TrangThai = N'Đã duyệt'
     GROUP BY ct.MaSach;
 
-    -- Các đơn vừa chuyển Đã duyệt -> Đã hủy (đã trừ kho trước đó)
+    -- Các đơn vừa chuyển Đã duyệt / Đang giao -> Đã hủy (đã trừ kho trước đó)
     INSERT INTO @Huy
     SELECT ct.MaSach, SUM(ct.SoLuong)
     FROM inserted i
     JOIN deleted d ON d.MaDon = i.MaDon
     JOIN CHI_TIET_DON_HANG ct ON ct.MaDon = i.MaDon
-    WHERE d.TrangThai = N'Đã duyệt' AND i.TrangThai = N'Đã hủy'
+    WHERE d.TrangThai IN (N'Đã duyệt', N'Đang giao') AND i.TrangThai = N'Đã hủy'
     GROUP BY ct.MaSach;
 
     -- Kiểm tra tồn kho trước khi duyệt

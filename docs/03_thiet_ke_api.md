@@ -41,8 +41,8 @@
 | 409 | `OUT_OF_STOCK` | Không đủ hàng khi đặt / duyệt; `details` = `[{maSach, tenSach, ton, dat}]` |
 | 409 | `ORDER_STATUS_CONFLICT` | Chuyển trạng thái không hợp lệ |
 | 409 | `PAYMENT_REQUIRED` | Duyệt đơn chuyển khoản chưa xác nhận nhận tiền |
-| 409 | `PAYMENT_CONFLICT` | Xác nhận tiền cho đơn COD / đã hủy / đã xác nhận; người mua tự hủy đơn đã thanh toán |
-| 409 | `ORDER_HAS_INVOICE`, `INVOICE_EXISTS` | Hủy đơn đã có hóa đơn / lập hóa đơn lần 2 |
+| 409 | `PAYMENT_CONFLICT` | Xác nhận tiền cho đơn COD / đã xác nhận; xác nhận hoàn tiền sai trạng thái |
+| 409 | `INVOICE_EXISTS` | Lập hóa đơn lần 2 (hủy đơn đang giao / hoàn thành trả `ORDER_STATUS_CONFLICT`) |
 | 500 | `INTERNAL_ERROR` | Lỗi không lường trước |
 
 ## 2. Auth – `/api/auth`
@@ -133,7 +133,7 @@
 | GET | `/orders/my` | `?trangThai=&page=` | Chỉ đơn của chính mình |
 | GET | `/orders/my/{maDon}` | – | 404 nếu không phải của mình |
 | GET | `/orders/my/{maDon}/invoice` | – | Xem/in hóa đơn của đơn mình (404 nếu chưa có hoặc không phải của mình) |
-| PATCH | `/orders/my/{maDon}/cancel` | – | Tự hủy, chỉ khi PENDING và UNPAID |
+| PATCH | `/orders/my/{maDon}/cancel` | – | Tự hủy mọi đơn PENDING; đã PAID thì chuyển PENDING_REFUND |
 
 ```jsonc
 // CreateOrderRequest – gửi maDC (địa chỉ trong sổ) HOẶC giaoHang (địa chỉ mới)
@@ -153,16 +153,18 @@
 |---|---|---|
 | GET | `/staff/orders` | `?trangThai=&keyword=&from=&to=&chuaCoHoaDon=&phuongThucTT=&trangThaiTT=&page=` |
 | GET | `/staff/orders/{maDon}` | – (kèm tồn kho hiện tại từng dòng) |
-| PATCH | `/staff/orders/{maDon}/confirm-payment` | – (chỉ đơn chuyển khoản, chưa hủy, chưa thanh toán) |
+| PATCH | `/staff/orders/{maDon}/confirm-payment` | – (chỉ đơn chuyển khoản, chưa thanh toán; đơn đã hủy → `PENDING_REFUND`) |
 | PATCH | `/staff/orders/{maDon}/confirm-refund` | – (chỉ đơn đã hủy ở trạng thái `PENDING_REFUND`) |
 | PATCH | `/staff/orders/{maDon}/approve` | – (đơn chuyển khoản phải đã thanh toán) |
-| PATCH | `/staff/orders/{maDon}/cancel` | – |
+| PATCH | `/staff/orders/{maDon}/cancel` | – (chỉ PENDING / APPROVED) |
+| PATCH | `/staff/orders/{maDon}/ship` | – (APPROVED → SHIPPING, bàn giao vận chuyển) |
+| PATCH | `/staff/orders/{maDon}/delivery-failed` | `{lyDo}` bắt buộc, tối đa 200 ký tự (SHIPPING → CANCELLED, hoàn kho; PAID → PENDING_REFUND) |
 
 ```jsonc
 // OrderDetailDto
 {
   "maDon": "DH002", "maTK": "TK003", "tenDangNhap": "khach01",
-  "ngayDat": "2026-10-02T14:30:00", "trangThai": "APPROVED",
+  "ngayDat": "2026-10-02T14:30:00", "trangThai": "COMPLETED",   // PENDING | APPROVED | SHIPPING | COMPLETED | CANCELLED
   "khuyenMai": { "maKM": "KM10", "phanTramGiam": 10 },
   "items": [
     { "maSach": "S002", "tenSach": "Nhà Giả Kim", "soLuong": 1, "donGiaBan": 79000, "thanhTien": 79000,
@@ -181,14 +183,14 @@
 | Method | Endpoint | Body / Query |
 |---|---|---|
 | GET | `/staff/invoices/preview?maDon=` | – → `{tamTinh, chietKhau, tongTien, maKM, phanTramGiam, phuongThucTT, trangThaiTT}` |
-| POST | `/staff/invoices` | `{maDon}` – lưu `MaNV` từ user đang đăng nhập; COD xác nhận đã thu đủ tiền, chuyển khoản yêu cầu đã nhận tiền |
+| POST | `/staff/invoices` | `{maDon}` – = xác nhận giao thành công: chỉ đơn SHIPPING; lưu `MaNV` từ user đang đăng nhập; COD xác nhận đã thu đủ tiền, chuyển khoản yêu cầu đã nhận tiền; đơn chuyển COMPLETED + PAID |
 | GET | `/staff/invoices` | `?from=&to=&keyword=&page=&sort=ngayLap,desc` |
 | GET | `/staff/invoices/{maHoaDon}` | – → `InvoiceDetailDto` (`{maHoaDon, ngayLap, nguoiLap, tongTien, order}`) |
 
 ## 9. Báo cáo – `/api/staff/reports` (STAFF)
 | Method | Endpoint | Query | Response |
 |---|---|---|---|
-| GET | `/staff/reports/summary` | `from, to` | `{doanhThu, soHoaDon, donChoDuyet, donDaDuyet, donDaHuy}` |
+| GET | `/staff/reports/summary` | `from, to` | `{doanhThu, soHoaDon, donChoDuyet, donDaDuyet, donDangGiao, donHoanThanh, donDaHuy}` |
 | GET | `/staff/reports/revenue` | `from, to, groupBy=DAY\|MONTH` | `[{ky: "2026-10-01", doanhThu: 217000, soHoaDon: 1}]` |
 | GET | `/staff/reports/top-books` | `from, to, limit=5` | `[{maSach, tenSach, daBan, doanhThu}]` |
 | GET | `/staff/reports/low-stock` | `threshold=5` | `BookDto[]` |

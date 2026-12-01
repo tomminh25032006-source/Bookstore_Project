@@ -62,10 +62,14 @@ UPDATE DON_HANG SET TrangThai = N'Đã hủy' WHERE MaDon = 'DH004';
 -- DH005 (chuyển khoản, chưa nhận tiền) để demo "Xác nhận đã nhận tiền" rồi mới duyệt
 GO
 
--- Lập hóa đơn cho các đơn đã duyệt và đã thu tiền (nhân viên nv01 = TK002 lập)
+-- DH001, DH002: bàn giao vận chuyển rồi giao thành công (không đổi kho)
+UPDATE DON_HANG SET TrangThai = N'Đang giao' WHERE MaDon IN ('DH001', 'DH002');
+GO
+
+-- Giao thành công: lập hóa đơn, thu tiền COD, đơn hoàn thành (nhân viên nv01 = TK002 lập)
 -- DH001: 2*86000 + 45000 = 217000 | DH002: (79000 + 189000) * 90% = 241200
 INSERT INTO HOA_DON (MaHoaDon, MaDon, MaNV, TongTien, NgayLap) VALUES
 ('HD001', 'DH001', 'TK002', 217000, '2026-10-01 09:40'),
 ('HD002', 'DH002', 'TK002', 241200, '2026-10-02 15:00');
-UPDATE DON_HANG SET TrangThaiTT = N'Đã thanh toán' WHERE MaDon IN ('DH001', 'DH002');
+UPDATE DON_HANG SET TrangThai = N'Hoàn thành', TrangThaiTT = N'Đã thanh toán' WHERE MaDon IN ('DH001', 'DH002');
 GO

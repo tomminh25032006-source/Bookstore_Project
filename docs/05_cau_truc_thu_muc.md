@@ -88,7 +88,7 @@ Bookstore_Project/
 │       │   ├── axiosClient.ts          # gắn JWT, chuẩn hóa lỗi ApiError, 401 → đăng xuất
 │       │   └── auth · profile · book · promotion · order · invoice · report · user · audit  (.api.ts)
 │       ├── types/index.ts              # kiểu dữ liệu khớp DTO backend
-│       ├── constants/  labels.ts (nhãn tiếng Việt, tài khoản ngân hàng minh họa) · provinces.ts (34 tỉnh/thành) · queryKeys.ts
+│       ├── constants/  labels.ts (nhãn tiếng Việt, tài khoản ngân hàng nhận chuyển khoản) · provinces.ts (34 tỉnh/thành) · queryKeys.ts
 │       ├── stores/     authStore · cartStore · toastStore · themeStore · safeStorage  (Zustand)
 │       ├── hooks/      usePageTitle · useDebounce
 │       ├── utils/      format.ts (tiền, ngày) · pricing.ts (tính tạm) · validators.ts (Zod)

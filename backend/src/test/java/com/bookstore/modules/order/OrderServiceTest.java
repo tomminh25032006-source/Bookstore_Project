@@ -86,15 +86,35 @@ class OrderServiceTest {
     }
 
     @Test
-    void nguoiMuaTuHuy_donDaChuyenKhoan_biChan() {
-        Order order = TestData.dh001(OrderStatus.PENDING);
-        order.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
-        order.setTrangThaiTT(PaymentStatus.PAID);
-        when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(order));
+    void nguoiMuaTuHuy_donChoDuyetDaChuyenKhoan_chuyenSangChoHoanTien() {
+        Order paid = TestData.dh001(OrderStatus.PENDING);
+        paid.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        paid.setTrangThaiTT(PaymentStatus.PAID);
+        Order cancelled = TestData.dh001(OrderStatus.CANCELLED);
+        cancelled.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        cancelled.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
+        when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(paid), Optional.of(cancelled));
+        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.PENDING, PaymentStatus.PAID,
+                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND)).thenReturn(1);
 
-        assertThatThrownBy(() -> orderService.cancelMine("TK003", "DH001"))
-                .isInstanceOfSatisfying(BusinessException.class,
-                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PAYMENT_CONFLICT));
+        var result = orderService.cancelMine("TK003", "DH001");
+
+        assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
+    }
+
+    @Test
+    void nguoiMuaTuHuy_donChoDuyetChuaThanhToan_giuNguyenThanhToan() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.PENDING)),
+                        Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
+        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.PENDING, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
+
+        var result = orderService.cancelMine("TK003", "DH001");
+
+        assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.UNPAID);
     }
 
     @Test
@@ -161,11 +181,10 @@ class OrderServiceTest {
     }
 
     @Test
-    void huy_donDaDuyetChuaCoHoaDon_chuyenTuDaDuyetSangDaHuy() {
+    void huy_donDaDuyet_chuyenTuDaDuyetSangDaHuy() {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)),
                         Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
-        when(invoiceRepository.existsByOrderMaDon("DH001")).thenReturn(false);
         when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.APPROVED, PaymentStatus.UNPAID,
                 OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
 
@@ -223,15 +242,109 @@ class OrderServiceTest {
     }
 
     @Test
-    void huy_donDaCoHoaDon_biChan() {
+    void huy_donDangGiao_biChan() {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
-                .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)));
-        when(invoiceRepository.existsByOrderMaDon("DH001")).thenReturn(true);
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.SHIPPING)));
 
         assertThatThrownBy(() -> orderService.cancel("DH001"))
                 .isInstanceOfSatisfying(BusinessException.class,
-                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_HAS_INVOICE));
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
         verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void huy_donHoanThanh_biChan() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.COMPLETED)));
+
+        assertThatThrownBy(() -> orderService.cancel("DH001"))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
+        verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void banGiao_donDaDuyet_chuyenSangDangGiao() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)),
+                        Optional.of(TestData.dh001(OrderStatus.SHIPPING)));
+        when(orderRepository.updateStatus("DH001", OrderStatus.APPROVED, OrderStatus.SHIPPING)).thenReturn(1);
+
+        var result = orderService.ship("DH001");
+
+        assertThat(result.trangThai()).isEqualTo(OrderStatus.SHIPPING);
+    }
+
+    @Test
+    void banGiao_donChoDuyet_baoConflict() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.PENDING)));
+
+        assertThatThrownBy(() -> orderService.ship("DH001"))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
+        verify(orderRepository, never()).updateStatus(any(), any(), any());
+    }
+
+    @Test
+    void giaoThatBai_donCOD_huyVaGiuChuaThanhToan() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.SHIPPING)),
+                        Optional.of(TestData.dh001(OrderStatus.CANCELLED)));
+        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.SHIPPING, PaymentStatus.UNPAID,
+                OrderStatus.CANCELLED, PaymentStatus.UNPAID)).thenReturn(1);
+
+        var result = orderService.deliveryFailed("DH001", "Khách từ chối nhận");
+
+        assertThat(result.trangThai()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.UNPAID);
+    }
+
+    @Test
+    void giaoThatBai_donChuyenKhoanDaTra_chuyenSangChoHoanTien() {
+        Order shipping = TestData.dh001(OrderStatus.SHIPPING);
+        shipping.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        shipping.setTrangThaiTT(PaymentStatus.PAID);
+        Order cancelled = TestData.dh001(OrderStatus.CANCELLED);
+        cancelled.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        cancelled.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(shipping), Optional.of(cancelled));
+        when(orderRepository.updateStatusAndPayment("DH001", OrderStatus.SHIPPING, PaymentStatus.PAID,
+                OrderStatus.CANCELLED, PaymentStatus.PENDING_REFUND)).thenReturn(1);
+
+        var result = orderService.deliveryFailed("DH001", "Không liên lạc được");
+
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
+    }
+
+    @Test
+    void giaoThatBai_donChuaBanGiao_baoConflict() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)));
+
+        assertThatThrownBy(() -> orderService.deliveryFailed("DH001", "Khách từ chối nhận"))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
+        verify(orderRepository, never()).updateStatusAndPayment(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void xacNhanThanhToan_donChuyenKhoanDaHuy_chuyenSangChoHoanTien() {
+        Order cancelled = TestData.dh001(OrderStatus.CANCELLED);
+        cancelled.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        Order pendingRefund = TestData.dh001(OrderStatus.CANCELLED);
+        pendingRefund.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
+        pendingRefund.setTrangThaiTT(PaymentStatus.PENDING_REFUND);
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(cancelled), Optional.of(pendingRefund));
+        when(orderRepository.updateRefundStatus("DH001", OrderStatus.CANCELLED,
+                PaymentStatus.UNPAID, PaymentStatus.PENDING_REFUND)).thenReturn(1);
+
+        var result = orderService.confirmPayment("DH001");
+
+        assertThat(result.trangThaiTT()).isEqualTo(PaymentStatus.PENDING_REFUND);
+        verify(orderRepository, never()).updatePaymentStatus(any(), any(), any(), any());
     }
 
     @Test

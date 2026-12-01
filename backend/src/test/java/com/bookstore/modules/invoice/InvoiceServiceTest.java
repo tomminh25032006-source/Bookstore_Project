@@ -56,14 +56,15 @@ class InvoiceServiceTest {
 
     @Test
     void lapHoaDon_donChuyenKhoanDaNhanTien_luuNguoiLap() {
-        Order order = TestData.dh002(OrderStatus.APPROVED);
+        Order order = TestData.dh002(OrderStatus.SHIPPING);
         order.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
         order.setTrangThaiTT(PaymentStatus.PAID);
         when(orderRepository.findWithDetailsByMaDon("DH002")).thenReturn(Optional.of(order));
         when(invoiceRepository.existsByOrderMaDon("DH002")).thenReturn(false);
         when(idGenerator.nextInvoiceId()).thenReturn("HD100");
         when(userRepository.findById("TK002")).thenReturn(Optional.of(TestData.staff()));
-        when(orderRepository.markPaidIfApproved("DH002", OrderStatus.APPROVED, PaymentStatus.PAID)).thenReturn(1);
+        when(orderRepository.completeIfShipping("DH002", OrderStatus.SHIPPING, OrderStatus.COMPLETED,
+                PaymentStatus.PAID)).thenReturn(1);
 
         var invoice = invoiceService.create("TK002", new CreateInvoiceRequest("DH002"));
 
@@ -74,7 +75,7 @@ class InvoiceServiceTest {
 
     @Test
     void lapHoaDon_donChuyenKhoanChuaNhanTien_biTuChoi() {
-        Order order = TestData.dh002(OrderStatus.APPROVED);
+        Order order = TestData.dh002(OrderStatus.SHIPPING);
         order.setPhuongThucTT(PaymentMethod.BANK_TRANSFER);
         order.setTrangThaiTT(PaymentStatus.UNPAID);
         when(orderRepository.findWithDetailsByMaDon("DH002")).thenReturn(Optional.of(order));
@@ -87,28 +88,31 @@ class InvoiceServiceTest {
     }
 
     @Test
-    void lapHoaDon_donCOD_chuyenSangDaThanhToan() {
-        Order order = TestData.dh001(OrderStatus.APPROVED);
+    void lapHoaDon_donCOD_giaoThanhCong_chuyenSangHoanThanhVaDaThanhToan() {
+        Order order = TestData.dh001(OrderStatus.SHIPPING);
         when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(order));
         when(invoiceRepository.existsByOrderMaDon("DH001")).thenReturn(false);
         when(idGenerator.nextInvoiceId()).thenReturn("HD101");
         when(userRepository.findById("TK002")).thenReturn(Optional.of(TestData.staff()));
-        when(orderRepository.markPaidIfApproved("DH001", OrderStatus.APPROVED, PaymentStatus.PAID)).thenReturn(1);
+        when(orderRepository.completeIfShipping("DH001", OrderStatus.SHIPPING, OrderStatus.COMPLETED,
+                PaymentStatus.PAID)).thenReturn(1);
 
         var invoice = invoiceService.create("TK002", new CreateInvoiceRequest("DH001"));
 
+        assertThat(invoice.order().trangThai()).isEqualTo(OrderStatus.COMPLETED);
         assertThat(invoice.order().trangThaiTT()).isEqualTo(PaymentStatus.PAID);
         assertThat(invoice.tongTien()).isEqualByComparingTo("217000");
     }
 
     @Test
-    void lapHoaDon_donVuaBiHuySongSong_baoConflict() {
-        Order order = TestData.dh001(OrderStatus.APPROVED);
+    void lapHoaDon_donVuaGhiNhanGiaoThatBaiSongSong_baoConflict() {
+        Order order = TestData.dh001(OrderStatus.SHIPPING);
         when(orderRepository.findWithDetailsByMaDon("DH001")).thenReturn(Optional.of(order));
         when(invoiceRepository.existsByOrderMaDon("DH001")).thenReturn(false);
         when(idGenerator.nextInvoiceId()).thenReturn("HD102");
         when(userRepository.findById("TK002")).thenReturn(Optional.of(TestData.staff()));
-        when(orderRepository.markPaidIfApproved("DH001", OrderStatus.APPROVED, PaymentStatus.PAID)).thenReturn(0);
+        when(orderRepository.completeIfShipping("DH001", OrderStatus.SHIPPING, OrderStatus.COMPLETED,
+                PaymentStatus.PAID)).thenReturn(0);
 
         assertThatThrownBy(() -> invoiceService.create("TK002", new CreateInvoiceRequest("DH001")))
                 .isInstanceOfSatisfying(BusinessException.class,
@@ -126,9 +130,20 @@ class InvoiceServiceTest {
     }
 
     @Test
-    void lapHoaDon_lanThuHai_biTuChoi() {
+    void lapHoaDon_donDaDuyetChuaBanGiao_biTuChoi() {
         when(orderRepository.findWithDetailsByMaDon("DH001"))
                 .thenReturn(Optional.of(TestData.dh001(OrderStatus.APPROVED)));
+
+        assertThatThrownBy(() -> invoiceService.create("TK002", new CreateInvoiceRequest("DH001")))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_STATUS_CONFLICT));
+        verify(invoiceRepository, never()).save(any());
+    }
+
+    @Test
+    void lapHoaDon_lanThuHai_biTuChoi() {
+        when(orderRepository.findWithDetailsByMaDon("DH001"))
+                .thenReturn(Optional.of(TestData.dh001(OrderStatus.SHIPPING)));
         when(invoiceRepository.existsByOrderMaDon("DH001")).thenReturn(true);
 
         assertThatThrownBy(() -> invoiceService.create("TK002", new CreateInvoiceRequest("DH001")))
@@ -138,7 +153,7 @@ class InvoiceServiceTest {
 
     @Test
     void nguoiMuaXemHoaDonCuaMinh_thanhCong_khachKhacBiChan() {
-        Order order = TestData.dh001(OrderStatus.APPROVED);
+        Order order = TestData.dh001(OrderStatus.COMPLETED);
         Invoice invoice = new Invoice();
         invoice.setMaHoaDon("HD001");
         invoice.setOrder(order);

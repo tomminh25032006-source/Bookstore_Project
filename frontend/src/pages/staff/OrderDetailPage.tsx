@@ -13,8 +13,9 @@ export default function OrderDetailPage() {
   const { maDon = '' } = useParams();
   const { data: order, isLoading, error } = useStaffOrder(maDon);
   const shortages = order?.trangThai === 'PENDING' ? order.items.filter((i) => (i.soLuongTon ?? 0) < i.soLuong) : [];
-  const waitingTransfer =
-    order?.phuongThucTT === 'BANK_TRANSFER' && order.trangThaiTT === 'UNPAID' && order.trangThai !== 'CANCELLED';
+  const unpaidTransfer = order?.phuongThucTT === 'BANK_TRANSFER' && order.trangThaiTT === 'UNPAID';
+  const waitingTransfer = unpaidTransfer && order?.trangThai !== 'CANCELLED';
+  const cancelledUnpaidTransfer = unpaidTransfer && order?.trangThai === 'CANCELLED';
   const needsRefund = order?.trangThai === 'CANCELLED' && order.trangThaiTT === 'PENDING_REFUND';
 
   return (
@@ -38,6 +39,24 @@ export default function OrderDetailPage() {
                 <span>
                   Đơn chuyển khoản: kiểm tra sao kê ngân hàng có giao dịch nội dung <strong>{order.maDon}</strong>, số tiền
                   đúng tổng thanh toán, rồi bấm “Xác nhận đã nhận tiền” trước khi duyệt.
+                </span>
+              </div>
+            )}
+            {cancelledUnpaidTransfer && (
+              <div className="alert alert--info">
+                <Icon name="wallet" size={18} />
+                <span>
+                  Đơn chuyển khoản đã hủy. Nếu sao kê vẫn có giao dịch nội dung <strong>{order.maDon}</strong>, bấm “Xác
+                  nhận đã nhận tiền” để đơn chuyển sang Chờ hoàn tiền và hoàn lại cho khách.
+                </span>
+              </div>
+            )}
+            {order.trangThai === 'SHIPPING' && (
+              <div className="alert alert--info">
+                <Icon name="package" size={18} />
+                <span>
+                  Đơn đang giao. Khi nhân viên giao hàng báo kết quả: giao được thì bấm “Giao thành công” để lập hóa đơn;
+                  không giao được thì đợi hàng về kho rồi bấm “Giao thất bại”.
                 </span>
               </div>
             )}

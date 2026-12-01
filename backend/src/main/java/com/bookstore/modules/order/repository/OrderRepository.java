@@ -45,6 +45,10 @@ public interface OrderRepository extends JpaRepository<Order, String>, JpaSpecif
                                @Param("toStatus") OrderStatus toStatus,
                                @Param("toPayment") PaymentStatus toPayment);
 
+    /**
+     * Đổi trạng thái thanh toán của đơn đã hủy: Chờ hoàn tiền → Đã hoàn tiền, hoặc
+     * Chưa thanh toán → Chờ hoàn tiền (khách đã chuyển khoản rồi mới hủy). Không đổi kho.
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update DonHang o set o.trangThaiTT = :toPayment "
             + "where o.maDon = :maDon and o.trangThai = :cancelled and o.trangThaiTT = :fromPayment")
@@ -53,10 +57,16 @@ public interface OrderRepository extends JpaRepository<Order, String>, JpaSpecif
                            @Param("fromPayment") PaymentStatus fromPayment,
                            @Param("toPayment") PaymentStatus toPayment);
 
+    /**
+     * Giao thành công: Đang giao → Hoàn thành và ghi nhận đã thanh toán (COD thu tiền khi giao).
+     * Trả về 0 nếu đơn không còn ở trạng thái đang giao (vừa bị xử lý song song). Không đổi kho.
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update DonHang o set o.trangThaiTT = :paid where o.maDon = :maDon and o.trangThai = :approved")
-    int markPaidIfApproved(@Param("maDon") String maDon,
-                           @Param("approved") OrderStatus approved,
+    @Query("update DonHang o set o.trangThai = :completed, o.trangThaiTT = :paid "
+            + "where o.maDon = :maDon and o.trangThai = :shipping")
+    int completeIfShipping(@Param("maDon") String maDon,
+                           @Param("shipping") OrderStatus shipping,
+                           @Param("completed") OrderStatus completed,
                            @Param("paid") PaymentStatus paid);
 
     boolean existsByKhuyenMaiMaKM(String maKM);

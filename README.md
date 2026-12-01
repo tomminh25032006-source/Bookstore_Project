@@ -16,7 +16,7 @@
 | Vai trò | Chức năng |
 |---|---|
 | **Người mua hàng** | Tra cứu, tìm kiếm, lọc theo giá / thể loại · Giỏ hàng · Đặt hàng giao tận nơi (chọn địa chỉ trong sổ hoặc nhập mới) · Thanh toán **khi nhận hàng (COD)** hoặc **chuyển khoản (QR)** · Mã khuyến mãi (chụp cứng % giảm lúc đặt) · Theo dõi đơn, **xem/in hóa đơn**, theo dõi hoàn tiền & tự hủy đơn · Hồ sơ cá nhân, sổ địa chỉ, đổi mật khẩu |
-| **Nhân viên bán hàng** | Xác nhận đã nhận tiền chuyển khoản · Duyệt đơn (trừ kho) / hủy đơn (hoàn kho, chuyển **Chờ hoàn tiền** nếu đã chuyển khoản) · **Xác nhận hoàn tiền** · Lập & in hóa đơn (kèm người lập) · Tra cứu hóa đơn theo thời gian · Thống kê doanh thu, sách bán chạy (đồng bộ theo hóa đơn), sắp hết hàng · Thêm / sửa / xóa sách (kèm ảnh bìa) · Mã khuyến mãi |
+| **Nhân viên bán hàng** | Xác nhận đã nhận tiền chuyển khoản · Duyệt đơn (trừ kho) / hủy đơn (hoàn kho, chuyển **Chờ hoàn tiền** nếu đã chuyển khoản) · **Bàn giao vận chuyển**, xác nhận **giao thành công** (lập & in hóa đơn kèm người lập) / **giao thất bại** (hoàn kho) · **Xác nhận hoàn tiền** · Tra cứu hóa đơn theo thời gian · Thống kê doanh thu, sách bán chạy (đồng bộ theo hóa đơn), sắp hết hàng · Thêm / sửa / xóa sách (kèm ảnh bìa) · Mã khuyến mãi |
 | **Admin** (giao diện riêng) | Tổng quan hệ thống · Thêm / sửa / phân quyền / đặt lại mật khẩu / khóa – mở khóa tài khoản · **Nhật ký hệ thống** (ai làm gì, lúc nào, đăng nhập thất bại) |
 
 ## Công nghệ
@@ -45,7 +45,7 @@ docker exec bookstore-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa
 ```
 (`-f 65001` để đọc đúng tiếng Việt UTF-8.) Lần sau chỉ cần `docker start bookstore-sqlserver`.
 
-> **Đã tạo CSDL bằng bản cũ?** Chạy thêm `database/scripts/08_upgrade_v2.sql`, `09_upgrade_v3.sql` rồi `10_upgrade_v4.sql` để nâng cấp sang chuẩn bán online mà **không mất dữ liệu**.
+> **Đã tạo CSDL bằng bản cũ?** Chạy thêm `database/scripts/08_upgrade_v2.sql`, `09_upgrade_v3.sql`, `10_upgrade_v4.sql` rồi `11_upgrade_v5.sql` (luồng giao hàng) để nâng cấp sang chuẩn bán online mà **không mất dữ liệu**.
 > Muốn tạo lại từ đầu: `DROP DATABASE SellingBookManagement` rồi chạy lại `bookstore_db.sql`.
 
 ### 2. Chạy backend (mặc định cổng 8080)
@@ -93,7 +93,7 @@ java -jar target/bookstore.jar     # mở http://localhost:8080
 
 Dữ liệu mẫu: 12 đầu sách có ảnh bìa thật, mã `KM10` (còn hạn), `KM20` (hết hạn), `KM15`; đơn DH001–DH002 (COD) đã duyệt và có hóa đơn, DH003 chờ duyệt (đặt 10 cuốn Clean Code nhưng tồn 5 → demo "Không đủ hàng"), DH004 đã hủy, **DH005 chuyển khoản chưa nhận tiền** (demo "Xác nhận đã nhận tiền" rồi mới duyệt).
 
-Tài khoản ngân hàng trên mã QR chuyển khoản là **tài khoản minh họa** (`constants/labels.ts → BANK_INFO`), không tích hợp cổng thanh toán thật.
+Mã QR chuyển khoản dùng **tài khoản ngân hàng thật** của thành viên nhóm (`constants/labels.ts → BANK_INFO`): quét mã và chuyển là tiền vào tài khoản đó thật. Hệ thống không tích hợp cổng thanh toán, nhân viên tự đối chiếu rồi bấm **Xác nhận đã nhận tiền**. Khi chạy thử, đừng chuyển tiền thật.
 
 ## Tài liệu thiết kế
 | File | Nội dung |
