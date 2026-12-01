@@ -121,14 +121,19 @@ export default function CreateInvoicePage() {
             </div>
             {isTransfer ? (
               <div className="alert alert--success">
-                Khách đã chuyển khoản đủ {formatCurrency(tongTien)} trước đó. Xác nhận sách đã giao tới khách để lập
-                hóa đơn, đơn chuyển sang Hoàn thành.
+                {/* .alert là flex: bọc nội dung trong 1 span để chữ và phần in đậm chảy thành một đoạn */}
+                <span>
+                  Khách đã chuyển khoản đủ <strong>{formatCurrency(tongTien)}</strong> trước đó. Xác nhận sách đã giao
+                  tới khách để lập hóa đơn, đơn chuyển sang Hoàn thành.
+                </span>
               </div>
             ) : (
               <div className="alert alert--info">
-                Đơn thanh toán khi nhận hàng (COD): xác nhận đã giao sách thành công và thu đủ{' '}
-                <strong>{formatCurrency(tongTien)}</strong> từ khách hàng để lập hóa đơn chốt doanh thu, đơn chuyển sang
-                Hoàn thành.
+                <span>
+                  Đơn thanh toán khi nhận hàng (COD): xác nhận đã giao sách thành công và thu đủ{' '}
+                  <strong>{formatCurrency(tongTien)}</strong> từ khách hàng để lập hóa đơn chốt doanh thu, đơn chuyển
+                  sang Hoàn thành.
+                </span>
               </div>
             )}
             {error && <div className="alert alert--error">{error}</div>}
