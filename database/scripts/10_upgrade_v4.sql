@@ -11,10 +11,11 @@ BEGIN
     ALTER TABLE DON_HANG
         ADD PhanTramGiam DECIMAL(5,2) NOT NULL CONSTRAINT DF_DON_HANG_PhanTramGiam DEFAULT 0;
 
-    UPDATE dh
+    -- EXEC: cột vừa thêm trong cùng batch, viết thẳng UPDATE sẽ lỗi "Invalid column name" khi biên dịch
+    EXEC(N'UPDATE dh
     SET dh.PhanTramGiam = COALESCE(km.PhanTramGiam, 0)
     FROM DON_HANG dh
-    LEFT JOIN KHUYEN_MAI km ON km.MaKM = dh.MaKM;
+    LEFT JOIN KHUYEN_MAI km ON km.MaKM = dh.MaKM;');
 END
 GO
 
