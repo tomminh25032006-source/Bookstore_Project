@@ -46,9 +46,9 @@ public final class OrderDtos {
     ) {
     }
 
-    /** Giao thất bại: lý do (khách từ chối nhận, không liên lạc được...) ghi vào nhật ký. */
-    public record DeliveryFailedRequest(
-            @NotBlank(message = "Vui lòng nhập lý do giao thất bại")
+    /** Lý do hủy đơn / giao thất bại – bắt buộc, lưu vào DON_HANG.LyDoHuy và ghi vào nhật ký. */
+    public record CancelReasonRequest(
+            @NotBlank(message = "Vui lòng nhập lý do")
             @Size(max = 200, message = "Lý do tối đa 200 ký tự") String lyDo
     ) {
     }
@@ -74,14 +74,15 @@ public final class OrderDtos {
 
     public record OrderSummaryDto(String maDon, String maTK, String tenDangNhap, LocalDateTime ngayDat,
                                   OrderStatus trangThai, int soDauSach, int tongSoLuong, BigDecimal tongTien,
-                                  String maHoaDon, PaymentMethod phuongThucTT, PaymentStatus trangThaiTT) {
+                                  String maHoaDon, PaymentMethod phuongThucTT, PaymentStatus trangThaiTT,
+                                  String lyDoHuy) {
     }
 
     public record OrderDetailDto(String maDon, String maTK, String tenDangNhap, LocalDateTime ngayDat,
                                  OrderStatus trangThai, PromotionInfo khuyenMai, List<OrderItemDto> items,
                                  BigDecimal tamTinh, BigDecimal chietKhau, BigDecimal tongTien, String maHoaDon,
                                  DeliveryInfo giaoHang, String ghiChu, PaymentMethod phuongThucTT,
-                                 PaymentStatus trangThaiTT) {
+                                 PaymentStatus trangThaiTT, String lyDoHuy) {
     }
 
     /** Chi tiết sách thiếu hàng – trả trong details của lỗi OUT_OF_STOCK. */

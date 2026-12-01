@@ -36,14 +36,19 @@ public interface OrderRepository extends JpaRepository<Order, String>, JpaSpecif
     int updatePaymentStatus(@Param("maDon") String maDon, @Param("from") PaymentStatus from,
                             @Param("to") PaymentStatus to, @Param("cancelled") OrderStatus cancelled);
 
+    /**
+     * Hủy đơn (nhân viên hủy, khách tự hủy, giao thất bại): đổi trạng thái, thanh toán và lưu lý do trong một câu UPDATE.
+     * Trả về 0 nếu đơn vừa bị xử lý song song. Trigger hoàn kho nếu trước đó Đã duyệt / Đang giao.
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update DonHang o set o.trangThai = :toStatus, o.trangThaiTT = :toPayment "
+    @Query("update DonHang o set o.trangThai = :cancelled, o.trangThaiTT = :toPayment, o.lyDoHuy = :lyDo "
             + "where o.maDon = :maDon and o.trangThai = :fromStatus and o.trangThaiTT = :fromPayment")
-    int updateStatusAndPayment(@Param("maDon") String maDon,
-                               @Param("fromStatus") OrderStatus fromStatus,
-                               @Param("fromPayment") PaymentStatus fromPayment,
-                               @Param("toStatus") OrderStatus toStatus,
-                               @Param("toPayment") PaymentStatus toPayment);
+    int cancelOrder(@Param("maDon") String maDon,
+                    @Param("fromStatus") OrderStatus fromStatus,
+                    @Param("fromPayment") PaymentStatus fromPayment,
+                    @Param("cancelled") OrderStatus cancelled,
+                    @Param("toPayment") PaymentStatus toPayment,
+                    @Param("lyDo") String lyDo);
 
     /**
      * Đổi trạng thái thanh toán của đơn đã hủy: Chờ hoàn tiền → Đã hoàn tiền, hoặc
