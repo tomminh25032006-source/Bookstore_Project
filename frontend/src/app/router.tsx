@@ -28,7 +28,6 @@ const InvoiceListPage = lazy(() => import('@/pages/staff/InvoiceListPage'));
 const CreateInvoicePage = lazy(() => import('@/pages/staff/CreateInvoicePage'));
 const InvoiceDetailPage = lazy(() => import('@/pages/staff/InvoiceDetailPage'));
 const PromotionManagePage = lazy(() => import('@/pages/staff/PromotionManagePage'));
-const ReportPage = lazy(() => import('@/pages/staff/ReportPage'));
 const UserManagePage = lazy(() => import('@/pages/admin/UserManagePage'));
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
 const AuditLogPage = lazy(() => import('@/pages/admin/AuditLogPage'));
@@ -42,7 +41,6 @@ const STAFF_MENU: NavItem[] = [
   { to: '/staff/invoices', label: 'Hóa đơn', icon: 'receipt' },
   { to: '/staff/books', label: 'Quản lý sách', icon: 'book' },
   { to: '/staff/promotions', label: 'Khuyến mãi', icon: 'tag' },
-  { to: '/staff/reports', label: 'Thống kê', icon: 'chart' },
 ];
 
 const ADMIN_MENU: NavItem[] = [
@@ -132,7 +130,8 @@ export const router = createBrowserRouter([
       { path: 'invoices/:maHoaDon', element: lazyPage(<InvoiceDetailPage />) },
       { path: 'books', element: lazyPage(<BookManagePage />) },
       { path: 'promotions', element: lazyPage(<PromotionManagePage />) },
-      { path: 'reports', element: lazyPage(<ReportPage />) },
+      // Trang Thống kê đã gộp vào Tổng quan (QĐ-19) – giữ đường dẫn cũ để không gãy link
+      { path: 'reports', element: <Navigate to="/staff/dashboard" replace /> },
       { path: 'profile', element: lazyPage(<ProfileSettingsPage />) },
     ],
   },
