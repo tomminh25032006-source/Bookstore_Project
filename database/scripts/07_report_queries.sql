@@ -22,14 +22,15 @@ FROM HOA_DON
 GROUP BY CONVERT(CHAR(7), NgayLap, 126)
 ORDER BY Thang;
 
--- Top 5 sách bán chạy (tính trên các đơn đã duyệt)
-SELECT TOP 5 s.MaSach, s.TenSach, SUM(ct.SoLuong) AS DaBan
+-- Top 5 sách bán chạy (tính trên các đơn đã lập hóa đơn)
+SELECT TOP 5 s.MaSach, s.TenSach, SUM(ct.SoLuong) AS DaBan,
+       SUM(ct.SoLuong * ct.DonGiaBan) AS GiaTriBanTruocCK
 FROM CHI_TIET_DON_HANG ct
 JOIN DON_HANG dh ON dh.MaDon = ct.MaDon
+JOIN HOA_DON hd ON hd.MaDon = dh.MaDon
 JOIN SACH s ON s.MaSach = ct.MaSach
-WHERE dh.TrangThai = N'Đã duyệt'
 GROUP BY s.MaSach, s.TenSach
-ORDER BY DaBan DESC;
+ORDER BY DaBan DESC, s.MaSach;
 
 -- Sách sắp hết hàng
 SELECT MaSach, TenSach, SoLuongTon FROM SACH WHERE SoLuongTon <= 5 ORDER BY SoLuongTon;

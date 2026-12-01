@@ -1,7 +1,7 @@
 -- =======================================================
 -- SCRIPT GỘP – sinh từ database/scripts/01..06 (chạy 1 lần trên SSMS)
 -- Muốn sửa, hãy sửa file trong scripts/ rồi gộp lại.
--- CSDL đã tạo bằng bản cũ: chạy scripts/08_upgrade_v2.sql rồi 09_upgrade_v3.sql thay vì file này.
+-- CSDL đã tạo bằng bản cũ: chạy scripts/08_upgrade_v2.sql, 09_upgrade_v3.sql rồi 10_upgrade_v4.sql thay vì file này.
 -- =======================================================
 
 -- =======================================================
@@ -82,11 +82,12 @@ CREATE TABLE KHUYEN_MAI (
 );
 
 -- Bảng DON_HANG
--- Thông tin giao hàng được CHÉP từ sổ địa chỉ tại thời điểm đặt (sửa sổ địa chỉ sau này không làm đổi đơn cũ)
+-- Thông tin giao hàng và % giảm giá được CHÉP tại thời điểm đặt (sửa sổ địa chỉ / sửa mã KM sau này không làm đổi đơn cũ)
 CREATE TABLE DON_HANG (
     MaDon         VARCHAR(10)   NOT NULL,
     MaTK          VARCHAR(10)   NOT NULL,
     MaKM          VARCHAR(10)   NULL,
+    PhanTramGiam  DECIMAL(5,2)  NOT NULL CONSTRAINT DF_DON_HANG_PhanTramGiam DEFAULT 0,
     NgayDat       DATETIME      NOT NULL CONSTRAINT DF_DON_HANG_NgayDat DEFAULT GETDATE(),
     TrangThai     NVARCHAR(20)  NOT NULL CONSTRAINT DF_DON_HANG_TrangThai DEFAULT N'Chờ duyệt',
     TenNguoiNhan  NVARCHAR(100) NULL,
@@ -98,9 +99,10 @@ CREATE TABLE DON_HANG (
     CONSTRAINT PK_DON_HANG PRIMARY KEY (MaDon),
     CONSTRAINT FK_DON_HANG_NGUOI_DUNG FOREIGN KEY (MaTK) REFERENCES NGUOI_DUNG(MaTK),
     CONSTRAINT FK_DON_HANG_KHUYEN_MAI FOREIGN KEY (MaKM) REFERENCES KHUYEN_MAI(MaKM),
+    CONSTRAINT CK_DON_HANG_PhanTramGiam CHECK (PhanTramGiam >= 0 AND PhanTramGiam <= 100),
     CONSTRAINT CK_DON_HANG_TrangThai CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt', N'Đã hủy')),
     CONSTRAINT CK_DON_HANG_PhuongThucTT CHECK (PhuongThucTT IN (N'Thanh toán khi nhận hàng', N'Chuyển khoản')),
-    CONSTRAINT CK_DON_HANG_TrangThaiTT CHECK (TrangThaiTT IN (N'Chưa thanh toán', N'Đã thanh toán'))
+    CONSTRAINT CK_DON_HANG_TrangThaiTT CHECK (TrangThaiTT IN (N'Chưa thanh toán', N'Đã thanh toán', N'Chờ hoàn tiền', N'Đã hoàn tiền'))
 );
 
 -- Bảng CHI_TIET_DON_HANG
@@ -118,18 +120,16 @@ CREATE TABLE CHI_TIET_DON_HANG (
 
 -- Bảng HOA_DON
 CREATE TABLE HOA_DON (
-    MaHoaDon      VARCHAR(10)   NOT NULL,
-    MaDon         VARCHAR(10)   NOT NULL,
-    TongTien      DECIMAL(18,0) NOT NULL,
-    TienKhachDua  DECIMAL(18,0) NOT NULL,
-    TienThoi      DECIMAL(18,0) NOT NULL,
-    NgayLap       DATETIME      NOT NULL CONSTRAINT DF_HOA_DON_NgayLap DEFAULT GETDATE(),
+    MaHoaDon  VARCHAR(10)   NOT NULL,
+    MaDon     VARCHAR(10)   NOT NULL,
+    MaNV      VARCHAR(10)   NULL,
+    TongTien  DECIMAL(18,0) NOT NULL,
+    NgayLap   DATETIME      NOT NULL CONSTRAINT DF_HOA_DON_NgayLap DEFAULT GETDATE(),
     CONSTRAINT PK_HOA_DON PRIMARY KEY (MaHoaDon),
     CONSTRAINT UQ_HOA_DON_MaDon UNIQUE (MaDon),
     CONSTRAINT FK_HOA_DON_DON_HANG FOREIGN KEY (MaDon) REFERENCES DON_HANG(MaDon),
-    CONSTRAINT CK_HOA_DON_TongTien CHECK (TongTien >= 0),
-    CONSTRAINT CK_HOA_DON_TienKhachDua CHECK (TienKhachDua >= TongTien),
-    CONSTRAINT CK_HOA_DON_TienThoi CHECK (TienThoi >= 0)
+    CONSTRAINT FK_HOA_DON_NHAN_VIEN FOREIGN KEY (MaNV) REFERENCES NGUOI_DUNG(MaTK),
+    CONSTRAINT CK_HOA_DON_TongTien CHECK (TongTien >= 0)
 );
 
 -- Bảng NHAT_KY_HE_THONG – nhật ký thao tác, chỉ thêm mới, không sửa / xóa
@@ -277,12 +277,12 @@ INSERT INTO KHUYEN_MAI (MaKM, PhanTramGiam, NgayHetHan) VALUES
 ('KM15', 15, '2027-03-31');
 
 -- Đơn hàng ban đầu đều ở trạng thái Chờ duyệt
-INSERT INTO DON_HANG (MaDon, MaTK, MaKM, NgayDat, TrangThai, TenNguoiNhan, SdtNguoiNhan, DiaChiGiao, GhiChu, PhuongThucTT, TrangThaiTT) VALUES
-('DH001', 'TK003', NULL,   '2026-10-01 09:15', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'273 An Dương Vương, Phường Chợ Quán, TP. Hồ Chí Minh', NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH002', 'TK003', 'KM10', '2026-10-02 14:30', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'12 Nguyễn Văn Bảo, Phường Hạnh Thông, TP. Hồ Chí Minh', N'Giao giờ hành chính', N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH003', 'TK004', NULL,   '2026-10-03 10:05', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH004', 'TK004', NULL,   '2026-10-04 16:45', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
-('DH005', 'TK004', NULL,   '2026-10-05 20:10', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Chuyển khoản',             N'Chưa thanh toán');
+INSERT INTO DON_HANG (MaDon, MaTK, MaKM, PhanTramGiam, NgayDat, TrangThai, TenNguoiNhan, SdtNguoiNhan, DiaChiGiao, GhiChu, PhuongThucTT, TrangThaiTT) VALUES
+('DH001', 'TK003', NULL,   0,  '2026-10-01 09:15', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'273 An Dương Vương, Phường Chợ Quán, TP. Hồ Chí Minh', NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH002', 'TK003', 'KM10', 10, '2026-10-02 14:30', N'Chờ duyệt', N'Nguyễn Văn An', '0912345678', N'12 Nguyễn Văn Bảo, Phường Hạnh Thông, TP. Hồ Chí Minh', N'Giao giờ hành chính', N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH003', 'TK004', NULL,   0,  '2026-10-03 10:05', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH004', 'TK004', NULL,   0,  '2026-10-04 16:45', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Thanh toán khi nhận hàng', N'Chưa thanh toán'),
+('DH005', 'TK004', NULL,   0,  '2026-10-05 20:10', N'Chờ duyệt', N'Lê Thị Bình',   '0987654321', N'45 Trần Phú, Phường Hải Châu, TP. Đà Nẵng',            NULL,                         N'Chuyển khoản',             N'Chưa thanh toán');
 
 INSERT INTO CHI_TIET_DON_HANG (MaDon, MaSach, SoLuong, DonGiaBan) VALUES
 ('DH001', 'S001', 2, 86000),  ('DH001', 'S003', 1, 45000),
@@ -300,11 +300,11 @@ UPDATE DON_HANG SET TrangThai = N'Đã hủy' WHERE MaDon = 'DH004';
 -- DH005 (chuyển khoản, chưa nhận tiền) để demo "Xác nhận đã nhận tiền" rồi mới duyệt
 GO
 
--- Lập hóa đơn cho các đơn đã duyệt (COD: tiền khách đưa cho người giao hàng)
+-- Lập hóa đơn cho các đơn đã duyệt và đã thu tiền (nhân viên nv01 = TK002 lập)
 -- DH001: 2*86000 + 45000 = 217000 | DH002: (79000 + 189000) * 90% = 241200
-INSERT INTO HOA_DON (MaHoaDon, MaDon, TongTien, TienKhachDua, TienThoi, NgayLap) VALUES
-('HD001', 'DH001', 217000, 250000, 33000, '2026-10-01 09:40'),
-('HD002', 'DH002', 241200, 250000,  8800, '2026-10-02 15:00');
+INSERT INTO HOA_DON (MaHoaDon, MaDon, MaNV, TongTien, NgayLap) VALUES
+('HD001', 'DH001', 'TK002', 217000, '2026-10-01 09:40'),
+('HD002', 'DH002', 'TK002', 241200, '2026-10-02 15:00');
 UPDATE DON_HANG SET TrangThaiTT = N'Đã thanh toán' WHERE MaDon IN ('DH001', 'DH002');
 GO
 
