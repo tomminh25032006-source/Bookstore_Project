@@ -25,6 +25,11 @@ export const orderApi = {
 
   cancel: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/cancel` }),
 
+  ship: (maDon: string) => request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/ship` }),
+
+  deliveryFailed: (maDon: string, lyDo: string) =>
+    request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/delivery-failed`, data: { lyDo } }),
+
   confirmPayment: (maDon: string) =>
     request<OrderDetail>({ method: 'PATCH', url: `/staff/orders/${maDon}/confirm-payment` }),
 

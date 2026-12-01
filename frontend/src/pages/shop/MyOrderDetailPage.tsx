@@ -6,11 +6,12 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { QueryState } from '@/components/ui/Feedback';
 import { ORDER_STATUS_MESSAGE } from '@/constants/labels';
 import { OrderItemsTable, OrderTotals } from '@/features/order/components/OrderItemsTable';
+import { OrderProgress } from '@/features/order/components/OrderProgress';
 import { OrderStatusBadge } from '@/features/order/components/OrderStatusBadge';
 import { BankTransferBox, DeliveryPaymentCard } from '@/features/order/components/PaymentInfo';
 import { useCancelMyOrder, useMyOrder } from '@/features/order/hooks/useOrders';
 import { toast } from '@/stores/toastStore';
-import { formatDateTime } from '@/utils/format';
+import { formatCurrency, formatDateTime } from '@/utils/format';
 
 export default function MyOrderDetailPage() {
   const { maDon = '' } = useParams();
@@ -21,13 +22,25 @@ export default function MyOrderDetailPage() {
   const doCancel = async () => {
     try {
       await cancel.mutateAsync(maDon);
-      toast.success(`Đã hủy đơn ${maDon}`);
+      toast.success(
+        order?.trangThaiTT === 'PAID'
+          ? `Đã hủy đơn ${maDon}. Nhà sách sẽ hoàn lại tiền cho bạn.`
+          : `Đã hủy đơn ${maDon}`,
+      );
     } catch (e) {
       toast.error(getErrorMessage(e));
     } finally {
       setConfirmOpen(false);
     }
   };
+
+  const cancelMessage =
+    'Bạn chỉ có thể tự hủy khi đơn còn chờ duyệt. Thao tác này không thể hoàn tác.' +
+    (order?.trangThaiTT === 'PAID'
+      ? ` Nhà sách sẽ hoàn lại ${formatCurrency(order.tongTien)} vào tài khoản bạn đã chuyển.`
+      : order?.phuongThucTT === 'BANK_TRANSFER'
+        ? ' Nếu bạn đã chuyển khoản, nhà sách sẽ hoàn lại sau khi đối chiếu.'
+        : '');
 
   return (
     <>
@@ -48,6 +61,7 @@ export default function MyOrderDetailPage() {
       <QueryState isLoading={isLoading} error={error}>
         {order && (
           <div className="stack fade-in">
+            <OrderProgress status={order.trangThai} />
             <div className={`status-banner status-banner--${order.trangThai}`}>
               <OrderStatusBadge status={order.trangThai} />
               <span>{ORDER_STATUS_MESSAGE[order.trangThai]}</span>
@@ -71,7 +85,7 @@ export default function MyOrderDetailPage() {
             </section>
             <section className="card" style={{ maxWidth: 420, marginLeft: 'auto', width: '100%' }}>
               <OrderTotals order={order} />
-              {order.trangThai === 'PENDING' && order.trangThaiTT === 'UNPAID' && (
+              {order.trangThai === 'PENDING' && (
                 <button
                   type="button"
                   className="btn btn--danger btn--block"
@@ -88,7 +102,7 @@ export default function MyOrderDetailPage() {
       <ConfirmDialog
         open={confirmOpen}
         title={`Hủy đơn ${maDon}?`}
-        message="Bạn chỉ có thể tự hủy khi đơn còn chờ duyệt. Thao tác này không thể hoàn tác."
+        message={cancelMessage}
         confirmText="Hủy đơn"
         danger
         loading={cancel.isPending}

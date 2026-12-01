@@ -14,6 +14,8 @@ export const ACCOUNT_STATUS_LABEL: Record<AccountStatus, string> = {
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   PENDING: 'Chờ duyệt',
   APPROVED: 'Đã duyệt',
+  SHIPPING: 'Đang giao',
+  COMPLETED: 'Hoàn thành',
   CANCELLED: 'Đã hủy',
 };
 
@@ -32,9 +34,14 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
 /** Thông báo trạng thái đơn gửi tới người mua (đầu ra của hệ thống). */
 export const ORDER_STATUS_MESSAGE: Record<OrderStatus, string> = {
   PENDING: 'Đơn hàng đang chờ nhà sách kiểm tra và duyệt.',
-  APPROVED: 'Đơn hàng đã được duyệt và đang được chuẩn bị để giao đến bạn.',
+  APPROVED: 'Đơn hàng đã được duyệt và đang được đóng gói.',
+  SHIPPING: 'Đơn hàng đang được giao đến bạn.',
+  COMPLETED: 'Đơn hàng đã được giao thành công. Cảm ơn bạn đã mua sách!',
   CANCELLED: 'Đơn hàng đã bị hủy.',
 };
+
+/** Lý do giao thất bại có sẵn để nhân viên chọn nhanh. */
+export const DELIVERY_FAILED_REASONS = ['Khách từ chối nhận hàng', 'Không liên lạc được với khách'] as const;
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   LOGIN_SUCCESS: 'Đăng nhập',
@@ -52,6 +59,8 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   ORDER_CANCEL_BY_CUSTOMER: 'Người mua hủy đơn',
   ORDER_APPROVE: 'Duyệt đơn',
   ORDER_CANCEL: 'Hủy đơn',
+  ORDER_SHIP: 'Bàn giao vận chuyển',
+  ORDER_DELIVERY_FAILED: 'Giao thất bại',
   PAYMENT_CONFIRM: 'Xác nhận chuyển khoản',
   PAYMENT_REFUND: 'Xác nhận hoàn tiền',
   INVOICE_CREATE: 'Lập hóa đơn',
@@ -65,7 +74,13 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
 
 /** Màu badge theo mức độ của hành động trong nhật ký. */
 export function auditTone(action: AuditAction): 'danger' | 'warning' | 'success' | 'info' | '' {
-  if (action === 'LOGIN_FAILED' || action.endsWith('_DELETE') || action === 'USER_LOCK' || action.includes('CANCEL')) {
+  if (
+    action === 'LOGIN_FAILED' ||
+    action.endsWith('_DELETE') ||
+    action === 'USER_LOCK' ||
+    action.includes('CANCEL') ||
+    action === 'ORDER_DELIVERY_FAILED'
+  ) {
     return 'danger';
   }
   if (action === 'USER_ROLE_CHANGE' || action === 'USER_RESET_PASSWORD' || action === 'PASSWORD_CHANGE' || action === 'PAYMENT_REFUND') return 'warning';

@@ -74,6 +74,19 @@ export function useConfirmRefund() {
   return useMutation({ mutationFn: (maDon: string) => orderApi.confirmRefund(maDon), onSettled: invalidate });
 }
 
+export function useShipOrder() {
+  const invalidate = useInvalidateOrderData();
+  return useMutation({ mutationFn: (maDon: string) => orderApi.ship(maDon), onSettled: invalidate });
+}
+
+export function useDeliveryFailed() {
+  const invalidate = useInvalidateOrderData();
+  return useMutation({
+    mutationFn: ({ maDon, lyDo }: { maDon: string; lyDo: string }) => orderApi.deliveryFailed(maDon, lyDo),
+    onSettled: invalidate,
+  });
+}
+
 export function useCancelOrder() {
   const invalidate = useInvalidateOrderData();
   return useMutation({ mutationFn: (maDon: string) => orderApi.cancel(maDon), onSettled: invalidate });

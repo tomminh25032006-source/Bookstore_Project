@@ -12,6 +12,8 @@ export function KpiCards({ summary }: { summary: ReportSummary }) {
     { label: 'Số hóa đơn', value: summary.soHoaDon },
     { label: 'Đơn chờ duyệt', value: summary.donChoDuyet },
     { label: 'Đơn đã duyệt', value: summary.donDaDuyet },
+    { label: 'Đơn đang giao', value: summary.donDangGiao },
+    { label: 'Đơn hoàn thành', value: summary.donHoanThanh },
     { label: 'Đơn đã hủy', value: summary.donDaHuy },
   ];
   return (

@@ -2,7 +2,7 @@
 
 export type Role = 'ADMIN' | 'STAFF' | 'CUSTOMER';
 export type AccountStatus = 'ACTIVE' | 'LOCKED';
-export type OrderStatus = 'PENDING' | 'APPROVED' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'APPROVED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
 export type ReportGroupBy = 'DAY' | 'MONTH';
 export type PaymentMethod = 'COD' | 'BANK_TRANSFER';
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'PENDING_REFUND' | 'REFUNDED';
@@ -22,6 +22,8 @@ export type AuditAction =
   | 'ORDER_CANCEL_BY_CUSTOMER'
   | 'ORDER_APPROVE'
   | 'ORDER_CANCEL'
+  | 'ORDER_SHIP'
+  | 'ORDER_DELIVERY_FAILED'
   | 'PAYMENT_CONFIRM'
   | 'PAYMENT_REFUND'
   | 'INVOICE_CREATE'
@@ -294,6 +296,8 @@ export interface ReportSummary {
   soHoaDon: number;
   donChoDuyet: number;
   donDaDuyet: number;
+  donDangGiao: number;
+  donHoanThanh: number;
   donDaHuy: number;
 }
 
