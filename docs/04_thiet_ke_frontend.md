@@ -49,17 +49,17 @@ flowchart TB
 | Giỏ hàng | `/cart` | Danh sách sách (tăng/giảm/xóa), tạm tính | – (cartStore) |
 | Thanh toán | `/checkout` | 3 bước: **địa chỉ giao** (chọn trong sổ / nhập mới + lưu), **phương thức thanh toán** (COD / Chuyển khoản), kiểm tra sách & ghi chú; bên phải: mã KM + tóm tắt tiền | `GET /profile/addresses`, `POST /promotions/validate`, `POST /orders` |
 | Đơn của tôi | `/my-orders` | Tab theo trạng thái, cột thanh toán (4 trạng thái), nút Hóa đơn | `GET /orders/my` |
-| Chi tiết đơn của tôi | `/my-orders/:maDon` | Thông báo trạng thái, **khung chuyển khoản (QR VietQR)** / trạng thái hoàn tiền, giao hàng & thanh toán, nút xem hóa đơn, nút tự hủy | `GET /orders/my/{id}`, `PATCH .../cancel` |
+| Chi tiết đơn của tôi | `/my-orders/:maDon` | **Thanh tiến trình** Đặt hàng → Đã duyệt → Đang giao → Đã giao, thông báo trạng thái, **khung chuyển khoản (QR VietQR)** / trạng thái hoàn tiền, giao hàng & thanh toán, nút xem hóa đơn, nút tự hủy (mọi đơn chờ duyệt) | `GET /orders/my/{id}`, `PATCH .../cancel` |
 | Hóa đơn của tôi | `/my-orders/:maDon/invoice` | `InvoicePrintView` (kèm tên nhân viên lập) + nút In | `GET /orders/my/{id}/invoice` |
 | Tài khoản | `/account` | Tab Thông tin cá nhân (`ProfileInfoForm`), Sổ địa chỉ (`AddressBook` + `AddressFormModal`), Đổi mật khẩu (`ChangePasswordCard`) | `/profile`, `/profile/addresses/*`, `/auth/change-password` |
 | Đăng nhập / Đăng ký | `/login`, `/register` | Trang chia đôi (ảnh bìa sách + form); đăng ký có họ tên | `/auth/*` |
 | Đăng nhập Admin | `/admin/login` | Giao diện riêng, nền tối | `/auth/login` (từ chối nếu không phải ADMIN) |
 | Dashboard NV | `/staff/dashboard` | KPI cards, đơn chờ duyệt cũ nhất, sách sắp hết | `/staff/reports/summary`, `/low-stock`, `/staff/orders?trangThai=PENDING` |
 | Quản lý sách | `/staff/books` | Bảng + `BookFormModal` (có ô link ảnh bìa và xem trước) + `ConfirmDialog` | `/books` CRUD |
-| Quản lý đơn | `/staff/orders` | Tabs trạng thái + chip lọc "Chờ hoàn tiền", cột thanh toán, nút **Xác nhận đã nhận tiền** / Duyệt / Hủy / **Xác nhận đã hoàn tiền** / Lập hóa đơn | `/staff/orders/*` |
-| Chi tiết đơn | `/staff/orders/:maDon` | Giao hàng & thanh toán, bảng chi tiết **kèm tồn kho**, cảnh báo thiếu hàng / chờ xác nhận tiền / chờ hoàn tiền | `GET /staff/orders/{id}` |
-| Lập hóa đơn | `/staff/invoices/new?maDon=` | Tóm tắt tiền & phương thức; COD xác nhận đã giao & thu đủ tiền; Chuyển khoản xác nhận lưu & in kẹp gói sách | `/invoices/preview`, `POST /invoices` |
-| Tra cứu hóa đơn | `/staff/invoices` | Khoảng ngày, ô tìm kiếm, bảng | `GET /staff/invoices` |
+| Quản lý đơn | `/staff/orders` | 2 chế độ, nhớ chế độ đã chọn: **Bảng (Kanban)** mặc định – 5 cột Chờ duyệt · Đã duyệt · Đang giao · Hoàn thành · Đã hủy, đầu cột có số đơn (Chờ duyệt: chấm đỏ), thẻ đơn có 1 nút cho bước tiếp + menu "⋯" (Hủy, Giao thất bại), cột Hoàn thành / Đã hủy hiện 20 đơn mới nhất + "Xem tất cả"; **Danh sách** – lọc trạng thái, thanh toán, ngày, từ khóa, phân trang. Đầu trang: nút thông báo **Chờ hoàn tiền** (chấm đỏ đếm, ô xổ xuống có nút "Xác nhận đã hoàn tiền") | `/staff/orders/*` |
+| Chi tiết đơn | `/staff/orders/:maDon` | Giao hàng & thanh toán, bảng chi tiết **kèm tồn kho**, cảnh báo thiếu hàng / chờ xác nhận tiền / đơn CK đã hủy cần đối chiếu tiền / đang giao / chờ hoàn tiền | `GET /staff/orders/{id}` |
+| Giao thành công & lập hóa đơn | `/staff/invoices/new?maDon=` | Chỉ đơn **Đang giao**. Tóm tắt tiền & phương thức; COD xác nhận đã giao & thu đủ tiền; chuyển khoản xác nhận đã giao; lập xong đơn Hoàn thành | `/invoices/preview`, `POST /invoices` |
+| Danh sách hóa đơn | `/staff/invoices` | Mặc định mọi ngày; lọc khoảng ngày (nút "Bỏ lọc ngày"), ô tìm kiếm, bảng. Không có nút lập hóa đơn – hóa đơn lập qua "Giao thành công" | `GET /staff/invoices` |
 | Xem / in hóa đơn | `/staff/invoices/:maHoaDon` | `InvoicePrintView` (có người nhận, địa chỉ, PT thanh toán) + nút In | `GET /staff/invoices/{id}` |
 | Khuyến mãi | `/staff/promotions` | Bảng + form | `/staff/promotions` |
 | Báo cáo | `/staff/reports` | `RevenueChart` (ngày/tháng), `TopBooksTable`, sách sắp hết | `/staff/reports/*` |
@@ -109,7 +109,7 @@ flowchart LR
 
 ```ts
 export type Role = 'ADMIN' | 'STAFF' | 'CUSTOMER';
-export type OrderStatus = 'PENDING' | 'APPROVED' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'APPROVED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
 
 export interface Book { maSach: string; tenSach: string; theLoai: string; tacGia: string; nhaXuatBan?: string; giaBia: number; soLuongTon: number; }
 export interface OrderItem { maSach: string; tenSach: string; soLuong: number; donGiaBan: number; thanhTien: number; soLuongTon?: number; }
@@ -120,7 +120,9 @@ export interface Page<T> { items: T[]; page: number; size: number; totalItems: n
 
 Nhãn hiển thị tiếng Việt đặt ở `constants/`:
 ```ts
-export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = { PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', CANCELLED: 'Đã hủy' };
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', SHIPPING: 'Đang giao', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã hủy',
+};
 export const ROLE_LABEL: Record<Role, string> = { ADMIN: 'Admin', STAFF: 'Nhân viên bán hàng', CUSTOMER: 'Người mua hàng' };
 ```
 

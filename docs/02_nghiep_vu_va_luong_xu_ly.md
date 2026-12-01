@@ -211,16 +211,16 @@ flowchart LR
     P52(("5.3<br/>Kiểm tra<br/>điều kiện duyệt"))
     P53(("5.4<br/>Duyệt đơn<br/>& trừ kho"))
     P54(("5.5<br/>Hủy đơn<br/>& hoàn kho"))
+    P56(("5.6<br/>Giao hàng"))
     D2[("D2 SACH")]
     D4[("D4 DON_HANG / CTDH")]
-    D5[("D5 HOA_DON")]
     D7[("D7 NHAT_KY")]
 
     NV -- "Bộ lọc trạng thái / thanh toán" --> P51
     D4 --> P51
     P51 -- "DS đơn" --> NV
     NV -- "Đối chiếu sao kê, xác nhận" --> P55
-    P55 -- "TrangThaiTT = Đã thanh toán" --> D4
+    P55 -- "TrangThaiTT = Đã thanh toán<br/>(đơn đã hủy: Chờ hoàn tiền)" --> D4
     NV -- "Yêu cầu duyệt" --> P52
     D4 -- "CTDH, PT & trạng thái TT" --> P52
     D2 -- "SoLuongTon" --> P52
@@ -228,8 +228,7 @@ flowchart LR
     P52 -- "'Không đủ hàng' / 'Cần xác nhận tiền'" --> NV
     P53 -- "TrangThai = Đã duyệt" --> D4
     P53 -- "SoLuongTon -= SL (trigger)" --> D2
-    NV -- "Yêu cầu hủy" --> P54
-    D5 -- "Đã có hóa đơn?" --> P54
+    NV -- "Yêu cầu hủy (Chờ duyệt / Đã duyệt)" --> P54
     P54 -- "TrangThai = Đã hủy" --> D4
     P54 -- "SoLuongTon += SL (nếu đã duyệt)" --> D2
     P55 -- "PAYMENT_CONFIRM" --> D7
@@ -237,6 +236,11 @@ flowchart LR
     P54 -- "ORDER_CANCEL (+ cần hoàn tiền)" --> D7
     P53 -- "Thông báo đã duyệt" --> KH
     P54 -- "Thông báo đã hủy" --> KH
+    NV -- "Bàn giao vận chuyển /<br/>giao thất bại + lý do" --> P56
+    P56 -- "TrangThai = Đang giao / Đã hủy<br/>(+ Chờ hoàn tiền nếu đã trả)" --> D4
+    P56 -- "SoLuongTon += SL (giao thất bại, trigger)" --> D2
+    P56 -- "ORDER_SHIP / ORDER_DELIVERY_FAILED" --> D7
+    P56 -- "Thông báo đang giao / giao thất bại" --> KH
 ```
 
 ### 5.3 Tiến trình 6.0 – Hóa đơn
@@ -252,12 +256,12 @@ flowchart LR
     D5[("D5 HOA_DON")]
     D7[("D7 NHAT_KY")]
 
-    NV -- "Mã đơn (Đã duyệt)" --> P61
+    NV -- "Mã đơn (Đang giao, đã giao thành công)" --> P61
     D4 -- "SL, DonGiaBan, PhanTramGiam, PT TT" --> P61
     P61 -- "TongTien" --> P62
     P62 -- "TongTien, MaNV" --> P63
     P63 --> D5
-    P63 -- "TrangThaiTT = Đã thanh toán" --> D4
+    P63 -- "TrangThai = Hoàn thành,<br/>TrangThaiTT = Đã thanh toán" --> D4
     P63 -- "INVOICE_CREATE" --> D7
     P63 -- "Hóa đơn in" --> NV
     NV -- "Từ ngày – đến ngày" --> P64
@@ -309,12 +313,17 @@ stateDiagram-v2
     [*] --> ChoDuyet: Người mua xác nhận đặt hàng
     ChoDuyet: Chờ duyệt
     DaDuyet: Đã duyệt
+    DangGiao: Đang giao
+    HoanThanh: Hoàn thành
     DaHuy: Đã hủy
     ChoDuyet --> DaDuyet: NV duyệt [tồn ≥ SL đặt và (COD hoặc đã nhận tiền CK)]\n/ trigger trừ kho
     ChoDuyet --> ChoDuyet: NV duyệt [thiếu hàng hoặc CK chưa nhận tiền]\n/ báo lỗi
-    ChoDuyet --> DaHuy: NV hủy, hoặc Người mua tự hủy [chưa thanh toán]\n/ không đổi kho
-    DaDuyet --> DaHuy: NV hủy [chưa có hóa đơn]\n/ trigger hoàn kho
-    DaDuyet --> DaDuyet: NV lập hóa đơn\n/ tạo HOA_DON
+    ChoDuyet --> DaHuy: NV hủy, hoặc Người mua tự hủy\n/ không đổi kho
+    DaDuyet --> DangGiao: NV bàn giao vận chuyển
+    DaDuyet --> DaHuy: NV hủy\n/ trigger hoàn kho
+    DangGiao --> HoanThanh: NV xác nhận giao thành công\n/ tạo HOA_DON
+    DangGiao --> DaHuy: NV ghi nhận giao thất bại [hàng đã về kho]\n/ trigger hoàn kho
+    HoanThanh --> [*]
     DaHuy --> [*]
 ```
 
@@ -324,18 +333,34 @@ stateDiagram-v2
     [*] --> ChuaTT: Đặt hàng
     ChuaTT: Chưa thanh toán
     DaTT: Đã thanh toán
+    ChoHoan: Chờ hoàn tiền
+    DaHoan: Đã hoàn tiền
     ChuaTT --> DaTT: [Chuyển khoản] NV xác nhận đã nhận tiền (trước khi duyệt)
-    ChuaTT --> DaTT: [COD] NV lập hóa đơn (người giao đã thu tiền)
-    DaTT --> DaTT: Đơn bị hủy → NV hoàn tiền thủ công (ghi nhật ký)
+    ChuaTT --> DaTT: [COD] NV xác nhận giao thành công (người giao đã thu tiền)
+    ChuaTT --> ChoHoan: [Chuyển khoản, đơn đã hủy] NV xác nhận đã nhận tiền
+    DaTT --> ChoHoan: Đơn bị hủy / giao thất bại
+    ChoHoan --> DaHoan: NV chuyển trả và xác nhận hoàn tiền
 ```
 
 Bảng chuyển trạng thái đơn hợp lệ:
 
-| Từ \ Sang | Chờ duyệt | Đã duyệt | Đã hủy |
-|---|---|---|---|
-| Chờ duyệt | – | ✔ đủ hàng **và** (COD hoặc CK đã nhận tiền) – trừ kho | ✔ nhân viên; người mua tự hủy khi **chưa thanh toán** – không đổi kho |
-| Đã duyệt | ✘ | – | ✔ nhân viên, nếu **chưa có hóa đơn** – hoàn kho |
-| Đã hủy | ✘ | ✘ | – |
+| Từ \ Sang | Chờ duyệt | Đã duyệt | Đang giao | Hoàn thành | Đã hủy |
+|---|---|---|---|---|---|
+| Chờ duyệt | – | ✔ đủ hàng **và** (COD hoặc CK đã nhận tiền) – trừ kho | ✘ | ✘ | ✔ nhân viên hoặc người mua tự hủy – không đổi kho |
+| Đã duyệt | ✘ | – | ✔ nhân viên bàn giao vận chuyển | ✘ | ✔ nhân viên – hoàn kho |
+| Đang giao | ✘ | ✘ | – | ✔ nhân viên xác nhận giao thành công – lập hóa đơn | ✔ nhân viên ghi nhận giao thất bại – hoàn kho |
+| Hoàn thành | ✘ | ✘ | ✘ | – | ✘ (đổi trả ngoài phạm vi) |
+| Đã hủy | ✘ | ✘ | ✘ | ✘ | – |
+
+Nhà sách **tự giao hàng** bằng nhân viên giao hàng của mình (vận chuyển bên thứ ba ngoài phạm vi), nên đơn COD thu tiền mặt ngay khi giao. Đơn đã thanh toán mà bị hủy (ở bất kỳ bước nào) đều chuyển sang **Chờ hoàn tiền**.
+
+| Bước | COD | Chuyển khoản trước |
+|---|---|---|
+| Đặt hàng | Chờ duyệt, Chưa thanh toán | Như COD, hiện mã QR |
+| Trả tiền | Chưa trả | Khách chuyển → NV đối chiếu sao kê → Đã thanh toán |
+| Duyệt | Duyệt ngay | Phải Đã thanh toán |
+| Giao thành công | Thu tiền mặt, lập hóa đơn → Hoàn thành, Đã thanh toán | Lập hóa đơn → Hoàn thành |
+| Giao thất bại | Đã hủy, hoàn kho, không phải hoàn tiền | Đã hủy, hoàn kho → Chờ hoàn tiền |
 
 ## 7. Quy tắc nghiệp vụ (Business rules)
 
@@ -353,21 +378,22 @@ Bảng chuyển trạng thái đơn hợp lệ:
 | BR-10 | Đơn giá bán = giá bìa tại thời điểm đặt | `OrderService.create` |
 | BR-11 | Mã KM hợp lệ khi tồn tại và `NgayHetHan ≥ hôm nay`; mỗi đơn tối đa 1 mã | `PromotionService.validate` |
 | BR-12 | Duyệt đơn: chỉ từ "Chờ duyệt"; mọi sách đều tồn ≥ SL; trừ kho | `OrderService.approve` + trigger |
-| BR-13 | Hủy đơn: từ "Chờ duyệt" (không đổi kho) hoặc "Đã duyệt" chưa có hóa đơn (hoàn kho) | `OrderService.cancel` + trigger |
-| BR-14 | Chỉ lập hóa đơn cho đơn "Đã duyệt", mỗi đơn 1 hóa đơn | UNIQUE(MaDon) + `InvoiceService` |
+| BR-13 | Nhân viên hủy đơn: từ "Chờ duyệt" (không đổi kho) hoặc "Đã duyệt" (hoàn kho). Đơn "Đang giao" không hủy trực tiếp mà ghi nhận giao thất bại (BR-28); đơn "Hoàn thành" không hủy được | `OrderService.cancel` + trigger |
+| BR-14 | Lập hóa đơn = xác nhận giao thành công: chỉ cho đơn "Đang giao", mỗi đơn 1 hóa đơn; lập xong đơn chuyển "Hoàn thành" | UNIQUE(MaDon) + `InvoiceService` |
 | BR-15 | `TongTien = Σ(SL × DonGiaBan) × (1 − PhanTramGiam/100)`, làm tròn đến đồng; `PhanTramGiam` chụp cứng vào đơn lúc đặt | `OrderService.create` + `OrderPricingService` |
-| BR-16 | Lập hóa đơn lưu `MaNV` (nhân viên lập); với COD cần xác nhận đã giao & thu đủ tiền, với chuyển khoản phải `Đã thanh toán` | `InvoiceService.create` |
+| BR-16 | Lập hóa đơn lưu `MaNV` (nhân viên lập); với COD xác nhận đã giao & thu đủ tiền, với chuyển khoản phải `Đã thanh toán`. Thời điểm lập là lúc giao hàng cho người mua (chuyển giao quyền sở hữu) | `InvoiceService.create` |
 | BR-17 | Doanh thu và sách bán chạy đều tính trên các đơn đã lập `HOA_DON` (theo `NgayLap`) | `ReportRepository` |
 | BR-18 | Mỗi đơn bắt buộc có địa chỉ giao (chọn từ sổ địa chỉ hoặc nhập mới); địa chỉ được **chép** vào đơn | `OrderService.applyDelivery` |
-| BR-19 | Chỉ đơn **chuyển khoản**, chưa hủy, chưa thanh toán mới được "xác nhận đã nhận tiền" | `OrderService.confirmPayment` + UPDATE có điều kiện |
+| BR-19 | Chỉ đơn **chuyển khoản**, chưa thanh toán mới được "xác nhận đã nhận tiền". Đơn đã hủy mà khách đã chuyển tiền: xác nhận xong chuyển thẳng sang `Chờ hoàn tiền` | `OrderService.confirmPayment` + UPDATE có điều kiện |
 | BR-20 | Đơn chuyển khoản phải "Đã thanh toán" thì mới được duyệt | `OrderService.approve` |
-| BR-21 | Hủy đơn đã nhận tiền chuyển khoản → chuyển nguyên tử sang `Đã hủy + Chờ hoàn tiền`; nhân viên hoàn tiền xong bấm xác nhận → `Đã hoàn tiền` (ghi nhật ký `PAYMENT_REFUND`). Khách hàng được xem/in hóa đơn của đơn mình | `OrderService.cancel/confirmRefund`, `InvoiceService.getMine` |
-| BR-22 | Người mua chỉ tự hủy đơn "Chờ duyệt" **chưa thanh toán**; đơn đã chuyển khoản phải liên hệ nhà sách để hủy & hoàn tiền | `OrderService.cancelMine` |
+| BR-21 | Hủy đơn (hoặc giao thất bại) khi đã nhận tiền → chuyển nguyên tử sang `Đã hủy + Chờ hoàn tiền`; nhân viên hoàn tiền xong bấm xác nhận → `Đã hoàn tiền` (ghi nhật ký `PAYMENT_REFUND`). Khách hàng được xem/in hóa đơn của đơn mình | `OrderService.cancel/confirmRefund`, `InvoiceService.getMine` |
+| BR-22 | Người mua tự hủy được mọi đơn "Chờ duyệt" (nhà sách chưa xử lý); đơn đã thanh toán chuyển sang `Chờ hoàn tiền`. Từ "Đã duyệt" trở đi phải liên hệ nhà sách hoặc từ chối nhận hàng | `OrderService.cancelMine` |
 | BR-23 | Sổ địa chỉ tối đa 10 địa chỉ; luôn có đúng 1 địa chỉ mặc định (địa chỉ đầu tiên tự là mặc định, xóa mặc định thì địa chỉ khác thay thế) | `ProfileService` |
 | BR-26 | Không lưu 2 địa chỉ trùng nhau (cùng người nhận, SĐT, số nhà, phường/xã, tỉnh/thành; không phân biệt hoa/thường, khoảng trắng). Thêm/sửa trùng → báo lỗi; tick "Lưu địa chỉ" lúc đặt hàng mà trùng hoặc sổ đã đầy → bỏ qua, vẫn đặt hàng bình thường | `ProfileService` |
 | BR-27 | Hồ sơ: giới tính Nam/Nữ/Khác, ngày sinh trước hôm nay (từ 1900), CCCD đúng 12 chữ số và không trùng tài khoản khác. Tên đăng nhập không đổi được | DTO + Zod, `ProfileService.updateProfile` |
 | BR-24 | Số điện thoại dạng `0xxxxxxxxx` hoặc `+84xxxxxxxxx` | DTO + Zod |
 | BR-25 | Nhật ký chỉ thêm mới, không sửa / xóa; chỉ Admin được xem | `AuditLogService`, `/api/admin/logs` |
+| BR-28 | Bàn giao vận chuyển chỉ từ "Đã duyệt". Giao thất bại (khách từ chối nhận, không liên lạc được...) chỉ từ "Đang giao", ghi khi hàng đã về kho, bắt buộc có lý do (ghi nhật ký); trigger hoàn kho | `OrderService.ship/deliveryFailed` + trigger |
 
 ## 8. Đặc tả use case & luồng xử lý chi tiết
 
@@ -467,11 +493,14 @@ sequenceDiagram
 ```
 
 ### UC-08 Hủy đơn
-- **Nhân viên:** kiểm tra trạng thái theo bảng §6; "Đã duyệt" mà đã có hóa đơn → 409 `ORDER_HAS_INVOICE`. Đơn đã nhận tiền chuyển khoản vẫn hủy được, giao diện nhắc **hoàn tiền cho khách**, nhật ký ghi "cần hoàn tiền".
-- **Người mua tự hủy:** chỉ khi "Chờ duyệt" và "Chưa thanh toán" (BR-22).
-- `UPDATE ... SET TrangThai='Đã hủy' WHERE MaDon=? AND TrangThai=<trạng thái hiện tại>` → trigger tự hoàn kho nếu trước đó "Đã duyệt".
+- **Nhân viên:** kiểm tra trạng thái theo bảng §6; đơn "Đang giao" / "Hoàn thành" → 409 `ORDER_STATUS_CONFLICT`. Đơn đã nhận tiền vẫn hủy được, giao diện nhắc **hoàn tiền cho khách**, nhật ký ghi "chờ hoàn tiền".
+- **Giao thất bại:** đơn "Đang giao", khi hàng đã về kho, nhân viên chọn lý do → `PATCH /api/staff/orders/{maDon}/delivery-failed` (BR-28).
+- **Người mua tự hủy:** mọi đơn "Chờ duyệt" (BR-22).
+- `UPDATE ... SET TrangThai='Đã hủy' WHERE MaDon=? AND TrangThai=<trạng thái hiện tại>` → trigger tự hoàn kho nếu trước đó "Đã duyệt" hoặc "Đang giao".
 
-### UC-09 Lập & in hóa đơn
+### UC-09 Bàn giao vận chuyển, xác nhận giao thành công & in hóa đơn
+- Đơn "Đã duyệt" → nhân viên bấm **Bàn giao vận chuyển** (`PATCH .../ship`) → "Đang giao".
+- Nhân viên giao hàng báo giao được → nhân viên bấm **Giao thành công** → trang lập hóa đơn:
 ```mermaid
 sequenceDiagram
     actor NV as Nhân viên
@@ -479,7 +508,7 @@ sequenceDiagram
     participant IS as InvoiceService
     participant DB as SQL Server
 
-    NV->>FE: Chọn đơn "Đã duyệt" chưa có hóa đơn
+    NV->>FE: Chọn đơn "Đang giao" đã giao thành công
     FE->>IS: GET /api/staff/invoices/preview?maDon=DH002
     IS-->>FE: {tamTinh, chietKhau, tongTien, phuongThucTT, trangThaiTT}
     alt COD (đã giao & thu đủ tiền)
@@ -487,7 +516,7 @@ sequenceDiagram
     else Chuyển khoản (đã nhận tiền)
         FE->>IS: POST /api/staff/invoices {maDon}
     end
-    IS->>DB: INSERT HOA_DON (kèm MaNV), DON_HANG.TrangThaiTT = 'Đã thanh toán'
+    IS->>DB: INSERT HOA_DON (kèm MaNV), DON_HANG.TrangThai = 'Hoàn thành', TrangThaiTT = 'Đã thanh toán'
     IS-->>FE: 201 InvoiceDetail
     FE->>FE: Mở InvoicePrintView → window.print()
 ```
@@ -499,9 +528,9 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 ### UC-11 Thống kê – báo cáo
 | Báo cáo | Tham số | Nguồn | Hiển thị |
 |---|---|---|---|
-| Tổng quan | from, to | HOA_DON, DON_HANG | Thẻ KPI: doanh thu, số hóa đơn, số đơn chờ duyệt / đã duyệt / đã hủy |
+| Tổng quan | from, to | HOA_DON, DON_HANG | Thẻ KPI: doanh thu, số hóa đơn, số đơn chờ duyệt / đã duyệt / đang giao / hoàn thành / đã hủy |
 | Doanh thu | from, to, groupBy = DAY \| MONTH | HOA_DON | Biểu đồ cột |
-| Top bán chạy | from, to, limit = 5 | CTDH ⨝ DON_HANG (Đã duyệt) ⨝ SACH | Bảng có thanh tỉ lệ |
+| Top bán chạy | from, to, limit = 5 | CTDH ⨝ HOA_DON (theo NgayLap) ⨝ SACH | Bảng có thanh tỉ lệ |
 | Sắp hết hàng | threshold = 5 | SACH | Bảng cảnh báo |
 
 ### UC-12 Hồ sơ cá nhân & đổi mật khẩu (mọi vai trò)
@@ -522,8 +551,8 @@ Nội dung hóa đơn in: tên nhà sách, mã hóa đơn, mã đơn, ngày lậ
 1. `khach01` đăng nhập → vào **Tài khoản** sửa SĐT, xem **Sổ địa chỉ** (2 địa chỉ, 1 mặc định).
 2. Tìm "Nhà" → lọc giá 50.000–200.000 → thêm S002, S005 vào giỏ → **Thanh toán**: giữ địa chỉ mặc định, chọn **COD**, áp `KM10` (thử `KM20` – báo hết hạn) → đặt hàng.
 3. Đặt thêm 1 đơn chọn **"Giao đến địa chỉ khác"** (tick lưu vào sổ địa chỉ) + **Chuyển khoản** → trang chi tiết đơn hiện mã QR.
-4. `nv01` đăng nhập → **Đơn hàng** → thử duyệt đơn chuyển khoản → báo "cần xác nhận tiền" → bấm **Xác nhận đã nhận tiền** → **Duyệt** → **Lập hóa đơn** → in (hóa đơn có địa chỉ giao và nhân viên lập).
-5. Duyệt đơn COD → giao xong bấm **Xác nhận đã thu COD & lập hóa đơn** → in. Đơn mẫu **DH005** (chuyển khoản, chưa nhận tiền) dùng để demo bước 4 nếu cần. Khách mở **Đơn hàng của tôi** xem/in lại hóa đơn.
+4. `nv01` đăng nhập → **Đơn hàng** → thử duyệt đơn chuyển khoản → báo "cần xác nhận tiền" → bấm **Xác nhận đã nhận tiền** → **Duyệt** → **Bàn giao vận chuyển** → **Giao thành công** → in (hóa đơn có địa chỉ giao và nhân viên lập).
+5. Duyệt đơn COD → **Bàn giao vận chuyển** → **Giao thành công** (**Xác nhận đã giao, thu COD & lập hóa đơn**) → in. Thử thêm một đơn → bàn giao → **Giao thất bại** (khách từ chối nhận) → tồn kho được hoàn. Đơn mẫu **DH005** (chuyển khoản, chưa nhận tiền) dùng để demo bước 4 nếu cần. Khách mở **Đơn hàng của tôi** xem/in lại hóa đơn.
 6. Duyệt **DH003** (đặt 10 Clean Code, tồn 5) → báo "Không đủ hàng".
 7. Tra cứu hóa đơn tháng 10/2026 → xem báo cáo doanh thu, top sách bán chạy.
 8. `khach02` đặt 1 cuốn COD rồi tự hủy ở "Đơn hàng của tôi".

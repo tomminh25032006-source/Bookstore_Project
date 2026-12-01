@@ -110,8 +110,8 @@ Quy tắc phụ thuộc:
 | `audit` | NHAT_KY_HE_THONG | Admin xem; mọi module ghi | Nhật ký hệ thống, trang Tổng quan của Admin |
 | `book` | SACH | Khách: xem; NV: CRUD | Tra cứu, tìm kiếm, lọc giá, quản lý danh mục sách |
 | `promotion` | KHUYEN_MAI | Khách: kiểm tra mã; NV: CRUD | Kiểm tra mã còn hạn, quản lý mã |
-| `order` | DON_HANG, CHI_TIET_DON_HANG | Khách: đặt/xem/tự hủy; NV: duyệt/hủy/xác nhận tiền | Đặt hàng (địa chỉ giao + phương thức thanh toán), duyệt, hủy, trừ/hoàn kho (trigger) |
-| `invoice` | HOA_DON | NV | Lập hóa đơn (COD / chuyển khoản), in, tra cứu theo khoảng thời gian |
+| `order` | DON_HANG, CHI_TIET_DON_HANG | Khách: đặt/xem/tự hủy; NV: duyệt/hủy/xác nhận tiền/bàn giao/giao thất bại | Đặt hàng (địa chỉ giao + phương thức thanh toán), duyệt, bàn giao vận chuyển, giao thất bại, hủy, trừ/hoàn kho (trigger) |
+| `invoice` | HOA_DON | NV | Xác nhận giao thành công & lập hóa đơn (COD / chuyển khoản), in, tra cứu theo khoảng thời gian |
 | `report` | HOA_DON, CHI_TIET_DON_HANG, SACH | NV | Doanh thu theo ngày/tháng, top sách bán chạy, sách sắp hết |
 
 ## 4. Phân quyền & tách biệt giao diện
@@ -123,7 +123,7 @@ Quy tắc phụ thuộc:
 | `Nhân viên bán hàng` | `STAFF` | `ROLE_STAFF` |
 | `Người mua hàng` | `CUSTOMER` | `ROLE_CUSTOMER` |
 
-Chuyển đổi chuỗi tiếng Việt ↔ enum bằng `AttributeConverter` (`common/converter/RoleConverter`). Tương tự `OrderStatusConverter` cho `Chờ duyệt / Đã duyệt / Đã hủy` ↔ `PENDING / APPROVED / CANCELLED`.
+Chuyển đổi chuỗi tiếng Việt ↔ enum bằng `AttributeConverter` (`common/converter/RoleConverter`). Tương tự `OrderStatusConverter` cho `Chờ duyệt / Đã duyệt / Đang giao / Hoàn thành / Đã hủy` ↔ `PENDING / APPROVED / SHIPPING / COMPLETED / CANCELLED`.
 
 ### 4.2 Ma trận quyền (server-side)
 | Nhóm API | Public | CUSTOMER | STAFF | ADMIN |
@@ -229,9 +229,11 @@ Danh sách có phân trang: `data = { items: [...], page, size, totalItems, tota
 |---|---|---|
 | Khi đặt | Đơn "Chờ duyệt", "Chưa thanh toán" | Đơn "Chờ duyệt", "Chưa thanh toán"; hiện mã VietQR + nội dung = mã đơn |
 | Trước khi duyệt | Không cần gì thêm | Nhân viên đối chiếu sao kê → **Xác nhận đã nhận tiền** → "Đã thanh toán". Chưa xác nhận thì **không duyệt được** |
-| Lập hóa đơn | Xác nhận đã giao sách & thu đủ tiền mặt COD; lưu hóa đơn (kèm `MaNV`), chuyển "Đã thanh toán" | Lưu hóa đơn (kèm `MaNV`) để in kẹp theo gói hàng |
-| Hủy đơn đã nhận tiền | – | Chuyển sang **`Chờ hoàn tiền`** → nhân viên hoàn tiền xong bấm **Xác nhận hoàn tiền** (`Đã hoàn tiền`) |
-- Không tích hợp cổng thanh toán thật (ngoài phạm vi đồ án). Mã QR tạo bằng dịch vụ ảnh `img.vietqr.io` với **tài khoản minh họa**.
+| Giao hàng | Nhân viên bàn giao vận chuyển → "Đang giao". Nhà sách tự giao, người giao thu tiền mặt | Nhân viên bàn giao vận chuyển → "Đang giao" |
+| Giao thành công (lập hóa đơn) | Xác nhận đã giao sách & thu đủ tiền mặt COD; lưu hóa đơn (kèm `MaNV`) → "Hoàn thành", "Đã thanh toán" | Xác nhận đã giao; lưu hóa đơn (kèm `MaNV`) → "Hoàn thành" |
+| Giao thất bại | "Đã hủy", hoàn kho, không phải hoàn tiền | "Đã hủy", hoàn kho → **`Chờ hoàn tiền`** |
+| Hủy đơn đã nhận tiền | – | Chuyển sang **`Chờ hoàn tiền`** → nhân viên hoàn tiền xong bấm **Xác nhận hoàn tiền** (`Đã hoàn tiền`). Khách chuyển tiền rồi mới hủy: nhân viên vẫn xác nhận đã nhận tiền → `Chờ hoàn tiền` |
+- Không tích hợp cổng thanh toán thật (ngoài phạm vi đồ án). Mã QR tạo bằng dịch vụ ảnh `img.vietqr.io` với tài khoản ngân hàng thật của thành viên nhóm (`BANK_INFO`); nhân viên xác nhận đã nhận tiền thủ công.
 - Trạng thái thanh toán (`TrangThaiTT`) tách riêng trạng thái đơn (`TrangThai`) nên trigger tồn kho giữ nguyên.
 
 ### QĐ-10: Nhật ký hệ thống (System log)
