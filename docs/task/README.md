@@ -8,6 +8,7 @@ Tổng hợp những gì cần bổ sung sau PR #1 (`feat/online-business-flow`)
 | [TASK_02](TASK_02_dev_tool_mo_phong.md) | ~~Công cụ **Dev tool** mô phỏng giao hàng trong khu nhân viên~~ | **Hủy** (QĐ-12, đã gỡ ở TASK_04) |
 | [TASK_03](TASK_03_chinh_giao_dien_nhan_vien.md) | Chỉnh giao diện nhân viên: "Danh sách hóa đơn", trang đơn hàng mặc định "Tất cả" + chấm đỏ đếm đơn chờ duyệt | Chờ kiểm |
 | [TASK_04](TASK_04_kanban_don_hang.md) | Gỡ Dev tool; trang Đơn hàng dạng Kanban + Danh sách; nút thông báo "Chờ hoàn tiền" | Chờ kiểm |
+| [TASK_05](TASK_05_the_so_lieu_tong_quan.md) | Thẻ số liệu Tổng quan / Thống kê còn 4: doanh thu, tổng số đơn, hoàn thành, đã hủy | Chờ kiểm |
 
 Làm trên nhánh mới `feat/giao-hang`, mỗi task tách commit theo lớp: db → backend → frontend → docs (giống PR #1).
 
