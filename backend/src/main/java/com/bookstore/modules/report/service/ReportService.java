@@ -41,7 +41,8 @@ public class ReportService {
         Map<OrderStatus, Long> counts = reportRepository.countOrdersByStatus(
                 from.atStartOfDay(), to.plusDays(1).atStartOfDay());
         return new SummaryDto(from, to, revenue[0], revenue[1].longValue(),
-                counts.get(OrderStatus.PENDING), counts.get(OrderStatus.APPROVED), counts.get(OrderStatus.CANCELLED));
+                counts.get(OrderStatus.PENDING), counts.get(OrderStatus.APPROVED), counts.get(OrderStatus.SHIPPING),
+                counts.get(OrderStatus.COMPLETED), counts.get(OrderStatus.CANCELLED));
     }
 
     @Transactional(readOnly = true)

@@ -131,8 +131,8 @@ public class OrderService {
     }
 
     /**
-     * Người mua chỉ tự hủy được đơn còn "Chờ duyệt" (chưa trừ kho) và chưa được xác nhận thanh toán
-     * (đã chuyển khoản thì phải liên hệ nhà sách để hoàn tiền).
+     * Người mua tự hủy được mọi đơn còn "Chờ duyệt" (nhà sách chưa xử lý, chưa trừ kho).
+     * Đơn đã xác nhận thanh toán chuyển sang "Chờ hoàn tiền". Từ "Đã duyệt" trở đi phải liên hệ nhà sách.
      */
     @Transactional
     public OrderDetailDto cancelMine(String maTK, String maDon) {
@@ -141,13 +141,11 @@ public class OrderService {
             throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
                     "Chỉ có thể tự hủy đơn hàng đang chờ duyệt. Vui lòng liên hệ nhà sách để được hỗ trợ.");
         }
-        if (order.isPaid()) {
-            throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
-                    "Đơn đã được xác nhận thanh toán. Vui lòng liên hệ nhà sách để hủy và hoàn tiền.");
-        }
-        changeStatusAndPayment(maDon, OrderStatus.PENDING, PaymentStatus.UNPAID,
-                OrderStatus.CANCELLED, PaymentStatus.UNPAID);
-        auditLogService.log(AuditAction.ORDER_CANCEL_BY_CUSTOMER, ENTITY, maDon, "Người mua tự hủy đơn");
+        PaymentStatus currentPayment = order.getTrangThaiTT();
+        PaymentStatus nextPayment = refundIfPaid(currentPayment);
+        changeStatusAndPayment(maDon, OrderStatus.PENDING, currentPayment, OrderStatus.CANCELLED, nextPayment);
+        auditLogService.log(AuditAction.ORDER_CANCEL_BY_CUSTOMER, ENTITY, maDon,
+                "Người mua tự hủy đơn" + refundNote(nextPayment));
         return toDetail(loadDetails(maDon));
     }
 
@@ -194,29 +192,63 @@ public class OrderService {
     }
 
     /**
-     * BR-13: hủy đơn "Chờ duyệt" (không đổi kho) hoặc "Đã duyệt" nhưng chưa lập hóa đơn (trigger hoàn kho).
-     * Đơn đã thanh toán chuyển khoản: chuyển sang "Chờ hoàn tiền" để nhân viên xử lý và xác nhận hoàn tiền.
+     * BR-13: hủy đơn "Chờ duyệt" (không đổi kho) hoặc "Đã duyệt" (trigger hoàn kho).
+     * Đơn đang giao không hủy trực tiếp: hàng đang ở chỗ người giao, dùng "Giao thất bại" khi hàng đã về kho.
+     * Đơn đã thanh toán: chuyển sang "Chờ hoàn tiền" để nhân viên xử lý và xác nhận hoàn tiền.
      */
     @Transactional
     public OrderDetailDto cancel(String maDon) {
         Order order = loadDetails(maDon);
         OrderStatus current = order.getTrangThai();
-        if (current == OrderStatus.CANCELLED) {
-            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT, "Đơn hàng đã bị hủy trước đó");
-        }
-        if (current == OrderStatus.APPROVED && invoiceRepository.existsByOrderMaDon(maDon)) {
-            throw new BusinessException(ErrorCode.ORDER_HAS_INVOICE);
+        switch (current) {
+            case CANCELLED -> throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Đơn hàng đã bị hủy trước đó");
+            case SHIPPING -> throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Đơn đang giao, không hủy trực tiếp được. Khi hàng đã về kho, hãy dùng \"Giao thất bại\".");
+            case COMPLETED -> throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Đơn hàng đã giao thành công và lập hóa đơn, không thể hủy");
+            default -> {
+                // PENDING, APPROVED: được hủy
+            }
         }
         PaymentStatus currentPayment = order.getTrangThaiTT();
-        PaymentStatus nextPayment = currentPayment == PaymentStatus.PAID
-                ? PaymentStatus.PENDING_REFUND
-                : currentPayment;
+        PaymentStatus nextPayment = refundIfPaid(currentPayment);
         changeStatusAndPayment(maDon, current, currentPayment, OrderStatus.CANCELLED, nextPayment);
         auditLogService.log(AuditAction.ORDER_CANCEL, ENTITY, maDon,
                 (current == OrderStatus.APPROVED ? "Hủy đơn đã duyệt, hoàn kho" : "Hủy đơn chờ duyệt")
-                        + (nextPayment == PaymentStatus.PENDING_REFUND
-                                ? " – chuyển sang chờ hoàn tiền cho khách"
-                                : ""));
+                        + refundNote(nextPayment));
+        return toDetail(loadDetails(maDon));
+    }
+
+    /** Bàn giao vận chuyển: Đã duyệt → Đang giao (nhà sách tự giao, không đổi kho). */
+    @Transactional
+    public OrderDetailDto ship(String maDon) {
+        Order order = loadDetails(maDon);
+        if (order.getTrangThai() != OrderStatus.APPROVED) {
+            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Chỉ bàn giao vận chuyển cho đơn hàng đã duyệt");
+        }
+        changeStatus(maDon, OrderStatus.APPROVED, OrderStatus.SHIPPING);
+        auditLogService.log(AuditAction.ORDER_SHIP, ENTITY, maDon, "Bàn giao vận chuyển");
+        return toDetail(loadDetails(maDon));
+    }
+
+    /**
+     * Giao thất bại (khách từ chối nhận, không liên lạc được...): gọi khi hàng đã về kho.
+     * Đang giao → Đã hủy, trigger hoàn kho. Đơn đã thanh toán chuyển sang "Chờ hoàn tiền"; COD chưa thu nên giữ nguyên.
+     */
+    @Transactional
+    public OrderDetailDto deliveryFailed(String maDon, String lyDo) {
+        Order order = loadDetails(maDon);
+        if (order.getTrangThai() != OrderStatus.SHIPPING) {
+            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Chỉ ghi nhận giao thất bại cho đơn hàng đang giao");
+        }
+        PaymentStatus currentPayment = order.getTrangThaiTT();
+        PaymentStatus nextPayment = refundIfPaid(currentPayment);
+        changeStatusAndPayment(maDon, OrderStatus.SHIPPING, currentPayment, OrderStatus.CANCELLED, nextPayment);
+        auditLogService.log(AuditAction.ORDER_DELIVERY_FAILED, ENTITY, maDon,
+                "Giao thất bại: " + lyDo.trim() + ", hoàn kho" + refundNote(nextPayment));
         return toDetail(loadDetails(maDon));
     }
 
@@ -239,19 +271,31 @@ public class OrderService {
         return toDetail(loadDetails(maDon));
     }
 
-    /** BR-19: nhân viên xác nhận đã nhận đủ tiền chuyển khoản (đối chiếu sao kê theo nội dung = mã đơn). */
+    /**
+     * BR-19: nhân viên xác nhận đã nhận đủ tiền chuyển khoản (đối chiếu sao kê theo nội dung = mã đơn).
+     * Đơn đã hủy nhưng khách đã chuyển tiền: ghi nhận tiền và chuyển thẳng sang "Chờ hoàn tiền".
+     */
     @Transactional
     public OrderDetailDto confirmPayment(String maDon) {
         Order order = loadDetails(maDon);
         if (order.getPhuongThucTT() != PaymentMethod.BANK_TRANSFER) {
             throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
-                    "Đơn thanh toán khi nhận hàng được ghi nhận thanh toán khi lập hóa đơn");
+                    "Đơn thanh toán khi nhận hàng được ghi nhận thanh toán khi giao thành công");
         }
-        if (order.getTrangThai() == OrderStatus.CANCELLED || order.isPaid()) {
-            throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
-                    order.isPaid() ? "Đơn hàng đã được xác nhận thanh toán" : "Đơn hàng đã bị hủy");
+        if (order.getTrangThaiTT() != PaymentStatus.UNPAID) {
+            throw new BusinessException(ErrorCode.PAYMENT_CONFLICT, "Đơn hàng đã được xác nhận thanh toán");
         }
         String tongTien = MoneyUtils.format(pricingService.calculate(order).tongTien());
+        if (order.getTrangThai() == OrderStatus.CANCELLED) {
+            if (orderRepository.updateRefundStatus(maDon, OrderStatus.CANCELLED,
+                    PaymentStatus.UNPAID, PaymentStatus.PENDING_REFUND) == 0) {
+                throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
+                        "Đơn hàng vừa được xử lý bởi người khác, vui lòng tải lại trang");
+            }
+            auditLogService.log(AuditAction.PAYMENT_CONFIRM, ENTITY, maDon,
+                    "Xác nhận đã nhận " + tongTien + " chuyển khoản của đơn đã hủy – chuyển sang chờ hoàn tiền");
+            return toDetail(loadDetails(maDon));
+        }
         if (orderRepository.updatePaymentStatus(maDon, PaymentStatus.UNPAID, PaymentStatus.PAID,
                 OrderStatus.CANCELLED) == 0) {
             throw new BusinessException(ErrorCode.PAYMENT_CONFLICT,
@@ -282,6 +326,15 @@ public class OrderService {
         if (Boolean.TRUE.equals(request.luuDiaChi())) {
             profileService.saveFromCheckout(maTK, manual);
         }
+    }
+
+    /** Hủy đơn đã thanh toán thì chuyển sang "Chờ hoàn tiền", các trường hợp khác giữ nguyên. */
+    private static PaymentStatus refundIfPaid(PaymentStatus current) {
+        return current == PaymentStatus.PAID ? PaymentStatus.PENDING_REFUND : current;
+    }
+
+    private static String refundNote(PaymentStatus next) {
+        return next == PaymentStatus.PENDING_REFUND ? " – chuyển sang chờ hoàn tiền cho khách" : "";
     }
 
     private void changeStatus(String maDon, OrderStatus from, OrderStatus to) {

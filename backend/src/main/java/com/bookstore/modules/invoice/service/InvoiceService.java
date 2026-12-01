@@ -55,8 +55,9 @@ public class InvoiceService {
     }
 
     /**
-     * BR-14, BR-15: chỉ lập cho đơn đã duyệt, mỗi đơn một hóa đơn, tổng tiền tính lại ở server.
-     * Đơn chuyển khoản phải đã nhận tiền trước khi lập; đơn COD xác nhận đã giao & thu đủ tiền sẽ chuyển sang "Đã thanh toán".
+     * BR-14, BR-15: lập hóa đơn = xác nhận giao thành công. Chỉ lập cho đơn đang giao, mỗi đơn một hóa đơn,
+     * tổng tiền tính lại ở server. Đơn chuyển khoản phải đã nhận tiền; đơn COD thu tiền khi giao.
+     * Sau khi lập: đơn chuyển "Hoàn thành" và "Đã thanh toán".
      */
     @Transactional
     public InvoiceDetailDto create(String maNV, CreateInvoiceRequest request) {
@@ -74,15 +75,18 @@ public class InvoiceService {
         invoice.setNgayLap(LocalDateTime.now());
         invoiceRepository.save(invoice);
 
-        // Bảo vệ nguyên tử chống lập hóa đơn cho đơn vừa bị hủy song song
-        if (orderRepository.markPaidIfApproved(order.getMaDon(), OrderStatus.APPROVED, PaymentStatus.PAID) == 0) {
+        // Bảo vệ nguyên tử chống lập hóa đơn cho đơn vừa bị ghi nhận giao thất bại song song
+        if (orderRepository.completeIfShipping(order.getMaDon(), OrderStatus.SHIPPING, OrderStatus.COMPLETED,
+                PaymentStatus.PAID) == 0) {
             throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
                     "Đơn hàng vừa thay đổi trạng thái, không thể lập hóa đơn");
         }
+        order.setTrangThai(OrderStatus.COMPLETED);
         order.setTrangThaiTT(PaymentStatus.PAID);
 
         auditLogService.log(AuditAction.INVOICE_CREATE, "Hóa đơn", invoice.getMaHoaDon(),
-                "Lập hóa đơn cho đơn " + order.getMaDon() + ", tổng " + MoneyUtils.format(price.tongTien()));
+                "Giao thành công, lập hóa đơn cho đơn " + order.getMaDon() + ", tổng "
+                        + MoneyUtils.format(price.tongTien()));
         return InvoiceMapper.toDetail(invoice, OrderMapper.toDetail(order, price, invoice.getMaHoaDon()));
     }
 
@@ -122,8 +126,9 @@ public class InvoiceService {
     private Order loadInvoiceableOrder(String maDon) {
         Order order = orderRepository.findWithDetailsByMaDon(maDon)
                 .orElseThrow(() -> new ResourceNotFoundException("đơn hàng", maDon));
-        if (order.getTrangThai() != OrderStatus.APPROVED) {
-            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT, "Chỉ lập hóa đơn cho đơn hàng đã duyệt");
+        if (order.getTrangThai() != OrderStatus.SHIPPING) {
+            throw new BusinessException(ErrorCode.ORDER_STATUS_CONFLICT,
+                    "Chỉ lập hóa đơn khi đơn đang giao (xác nhận giao thành công)");
         }
         if (invoiceRepository.existsByOrderMaDon(maDon)) {
             throw new BusinessException(ErrorCode.INVOICE_EXISTS);
