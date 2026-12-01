@@ -1,5 +1,5 @@
 -- =======================================================
--- 11. NÂNG CẤP v5: luồng giao hàng (Đang giao, Hoàn thành, giao thất bại hoàn kho)
+-- 11. NÂNG CẤP v5: luồng giao hàng (Đang giao, Hoàn thành, giao thất bại hoàn kho) và lý do hủy đơn
 -- Dùng khi CSDL đã tạo trước bản này (đã chạy 08, 09, 10 nếu là bản cũ). CSDL tạo mới thì KHÔNG cần chạy.
 -- Chạy lại nhiều lần vẫn an toàn.
 -- =======================================================
@@ -60,7 +60,12 @@ BEGIN
 END;
 GO
 
--- 3. Dữ liệu cũ: đơn đã duyệt và đã có hóa đơn (đã giao, thu tiền) -> Hoàn thành (không đổi kho)
+-- 3. DON_HANG.LyDoHuy: lý do hủy đơn (nhân viên hủy, khách tự hủy, giao thất bại)
+IF COL_LENGTH('DON_HANG', 'LyDoHuy') IS NULL
+    ALTER TABLE DON_HANG ADD LyDoHuy NVARCHAR(255) NULL;
+GO
+
+-- 4. Dữ liệu cũ: đơn đã duyệt và đã có hóa đơn (đã giao, thu tiền) -> Hoàn thành (không đổi kho)
 UPDATE dh
 SET dh.TrangThai = N'Hoàn thành'
 FROM DON_HANG dh
